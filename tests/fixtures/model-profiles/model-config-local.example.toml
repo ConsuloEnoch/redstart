@@ -1,0 +1,46 @@
+# schema2 历史兼容测试夹具；现行用户示例见 examples/model-services/。
+# 本地 Python 引擎示例。先登记已有环境，再修改模型名/权重目录。
+# schema2 兼容夹具；相对路径以配置文件目录为基准，模型调用已暂停。
+schema_version = 2
+id = "my-local-models"
+name = "本地 OCR 与向量模型"
+workers = 1
+local_instances = 1
+vectorize = false
+
+[runtime]
+python = "./replace-with-environment/Scripts/python.exe"
+device = "auto"
+
+[ocr]
+deployment = "local"
+adapter = "paddleocr"
+model = "ppocr"
+lang = "chinese_cht"
+timeout = 120
+render_dpi = 300
+chunk_pages = 50
+chunk_mb = 100
+# cache_dir = "./replace-with-paddlex-cache"
+
+[ocr.options]
+use_doc_orientation_classify = false
+use_doc_unwarping = false
+use_textline_orientation = false
+# 原生 PaddleOCR 参数；目录须包含该引擎所需的完整权重。
+# text_detection_model_name = "PP-OCRv5_mobile_det"
+# text_recognition_model_name = "PP-OCRv5_mobile_rec"
+# text_detection_model_dir = "./replace-with-det-model"
+# text_recognition_model_dir = "./replace-with-rec-model"
+
+[embedding]
+deployment = "local"
+adapter = "fastembed"
+model = "BAAI/bge-small-zh-v1.5"
+dim = 512
+max_tokens = 512
+offline = true
+batch_size = 16
+concurrency = 1
+timeout = 120
+# cache_dir = "./replace-with-embed-cache"

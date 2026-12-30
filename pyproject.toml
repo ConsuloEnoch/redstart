@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shiliao-kb"
+dynamic = ["version"]
+description = "Redstart (水渠), a local-first knowledge base for Chinese historical sources"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = {file = "LICENSE"}
+classifiers = [
+  "License :: OSI Approved :: GNU Affero General Public License v3",
+  "Programming Language :: Python :: 3.11",
+  "Operating System :: Microsoft :: Windows",
+]
+dependencies = [
+  "jieba==0.42.1",
+  "opencc-python-reimplemented==0.1.7",
+  "PyMuPDF==1.28.2",
+  "requests==2.34.2",
+  "numpy==2.3.5",
+  "rich==15.0.0",
+  "markdown-it-py==4.2.0",
+  "tomlkit==0.13.3",
+  "openpyxl==3.1.5",
+  "defusedxml==0.7.1",
+  "PyYAML==6.0.2",
+]
+
+[project.optional-dependencies]
+gui = ["PySide6-Essentials==6.11.2"]
+web = [] # Electron renderer/host dependencies are locked in web/package-lock.json.
+rag = ["fastembed==0.4.2", "onnxruntime==1.19.2"]
+rag-st = ["sentence-transformers>=5.0,<6.0"]
+dev = ["pytest==9.1.1", "coverage[toml]>=7.10", "build>=1.3", "pip-audit>=2.9", "cyclonedx-bom>=7.0"]
+
+[project.scripts]
+sk = "shiliao_kb.cli:main"
+redstart-plugin = "src.codex_plugin:main"
+
+[project.gui-scripts]
+shiliao-kb = "shiliao_kb.app:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "src.version.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*", "gui*", "shiliao_kb*", "migrations*"]
+exclude = [".venv*", ".git*", ".tmp*", "tests*", "scripts*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+gui = ["assets/fonts/*.ttf", "assets/fonts/*.txt", "assets/fonts/*.md"]
+migrations = ["*.sql"]
+
+[tool.setuptools.data-files]
+"share/shiliao-kb" = ["THIRD_PARTY_NOTICES.md", "CHANGELOG.md", "RELEASE-CHECKLIST.md"]
+"share/shiliao-kb/assets/redstart" = ["assets/redstart/redstart-01-perch-orange.png"]
+"share/shiliao-kb/integrations/agent-skill" = ["integrations/agent-skill/SKILL.md"]
+"share/shiliao-kb/integrations/codex" = ["integrations/codex/*.json"]
+"share/shiliao-kb/integrations/codex/skills/catalogue" = ["integrations/codex/skills/catalogue/SKILL.md"]
+"share/shiliao-kb/integrations/codex/skills/imports" = ["integrations/codex/skills/imports/SKILL.md"]
+"share/shiliao-kb/integrations/codex/skills/processing" = ["integrations/codex/skills/processing/SKILL.md"]
+"share/shiliao-kb/integrations/codex/skills/maintenance" = ["integrations/codex/skills/maintenance/SKILL.md"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+

@@ -1,0 +1,2 @@
+"""Bundled Noto font resources."""
+

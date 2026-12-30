@@ -1,0 +1,2 @@
+"""GUI packaged assets."""
+

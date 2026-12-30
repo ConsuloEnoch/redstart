@@ -1,0 +1,24 @@
+# schema2 历史兼容测试夹具；现行用户示例见 examples/model-services/。
+# 本地模型服务只需实现对应协议，无需程序加载其权重或 Python 依赖。
+# 普通文本聊天模型不能用作图片 OCR；embedding 须实现 /embeddings。
+schema_version = 2
+id = "my-local-http"
+name = "本地 OpenAI 兼容服务"
+workers = 1
+vectorize = false
+
+[ocr]
+deployment = "local"
+adapter = "openai-compatible"
+model = "replace-with-your-local-vision-model"
+base_url = "http://127.0.0.1:8000/v1"
+timeout = 120
+
+[embedding]
+deployment = "local"
+adapter = "openai-compatible"
+model = "replace-with-your-local-embedding-model"
+base_url = "http://127.0.0.1:8000/v1"
+dim = 512
+max_tokens = 512
+timeout = 120

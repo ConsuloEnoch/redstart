@@ -1,0 +1,95 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 虚拟环境（4GB+，含 paddle/fastembed 等全部依赖）
+.venv/
+.python311/
+
+# 模型与运行缓存（可重新下载/生成，勿入库）
+.embed-cache/
+.paddlex-cache/
+.ascii-cache/
+.tmp/
+
+# 端到端测试的临时资料库（tests 自建）
+.e2e-test/
+
+# GUI / packaging outputs
+gui/shots/
+web/node_modules/
+web/dist/
+web/dist-reference/
+web/coverage/
+web/test-results/
+web/playwright-report/
+web/.npm-cache/
+web/.vite/
+web/electron-test-results/
+web/.electron-cache/
+web/.sidecar/
+web/out/
+web/out-r2-layout/
+web/out-r2-layout-feedback/
+web/out-r2-models/
+web/out-r2-task-flow/
+web/out-r3-actions/
+web/out-import-ui/
+build/
+dist/
+packaging/out/
+packaging/.build-venv/
+nuitka-crash-report.xml
+*.egg-info/
+.coverage
+htmlcov/
+*.partial
+
+# Never put a real library or secrets in the source repository
+/library.sqlite3*
+/config.toml
+/storage/
+/consume/
+/failed/
+/backups/
+/export/
+
+# Local-only audit material; release source archives must not contain library data
+/META-AUDIT.md
+
+# 本机杂项
+PATH_backup_*.txt
+scripts/smoke_result.txt
+
+# 模型接入构建与 SDK 临时下载日志
+web/out-models-v2/
+web/out-models-v2-compat/
+web/out-cloud-models/
+web/out-model-services-v3/
+web/out-model-services-v3-simple/
+web/out-model-services-global/
+web/out-model-services-diagnostics/
+web/out-model-services-concurrent/
+.cache/
+
+web/out-task-recovery/
+
+web/out-task-download/
+web/out-document-import/
+web/out-document-import-review/
+web/out-document-import-compact/
+web/out-reader-workspace/
+
+# Local credentials and plugin state
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+libraries.json
+.mcp.json
+.redstart-local
+*.sqlite3*
+*.log
+*.xpi

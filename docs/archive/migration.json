@@ -1,0 +1,1163 @@
+{
+  "date": "2026-10-15",
+  "backup": ".tmp/docs-reorg-20261015-054321/",
+  "originals": 118,
+  "files": [
+    {
+      "source": "README.md",
+      "destinations": [
+        "README.md",
+        "docs/usage.md",
+        "docs/cli.md",
+        "docs/development.md",
+        "docs/archive/design-qt.md"
+      ],
+      "action": "提炼重写",
+      "reason": "保留路径，分离现行职责与历史证据",
+      "original_sha256": "B5C9B9CFE2C69CE5C594F6A5FF6AF362C856797CCD5B002341648DD04CC424BB"
+    },
+    {
+      "source": "CHANGELOG.md",
+      "destinations": [
+        "CHANGELOG.md"
+      ],
+      "action": "保留原样",
+      "reason": "正式 alpha 变更和打包引用继续有效",
+      "original_sha256": "2573C510EDEB33065621F0F4B3999E055B15FFBC5CC5E7359EDEC56E8DE62F74"
+    },
+    {
+      "source": "RELEASE-CHECKLIST.md",
+      "destinations": [
+        "RELEASE-CHECKLIST.md",
+        "docs/archive/design-qt.md"
+      ],
+      "action": "提炼重写",
+      "reason": "保留路径，分离现行职责与历史证据",
+      "original_sha256": "D21812A8A745B8FF977246DE1681FBFC20E8F43FBEA34E63A5202AA3AC7635C0"
+    },
+    {
+      "source": "THIRD_PARTY_NOTICES.md",
+      "destinations": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "action": "更新",
+      "reason": "纠正与当前源码不符的运行、打包及功能描述",
+      "original_sha256": "71B54BC710772DEDA78C6F558B0F4F38628869B7DCBAB460DBC84CAA27C26A47"
+    },
+    {
+      "source": "gui/README.md",
+      "destinations": [
+        "gui/README.md",
+        "docs/development.md",
+        "docs/archive/design-qt.md"
+      ],
+      "action": "提炼重写",
+      "reason": "保留路径，分离现行职责与历史证据",
+      "original_sha256": "43D530DDD672AC1AF3EC8C412D824A89481671E283E210E847DEA19941B2AE2A"
+    },
+    {
+      "source": "gui/assets/fonts/README.md",
+      "destinations": [
+        "gui/assets/fonts/README.md",
+        "docs/archive/design-qt.md"
+      ],
+      "action": "提炼重写",
+      "reason": "保留路径，分离现行职责与历史证据",
+      "original_sha256": "E11174836986B057B5868849635A75F2A204F66FC5ACF6109C0DE8D7892FA65E"
+    },
+    {
+      "source": "packaging/README.md",
+      "destinations": [
+        "packaging/README.md"
+      ],
+      "action": "更新",
+      "reason": "纠正与当前源码不符的运行、打包及功能描述",
+      "original_sha256": "09B1DCA6D1C3C84A50815A0062307556794D06B782796580AFD9E10A954637C1"
+    },
+    {
+      "source": "web/public/help.html",
+      "destinations": [
+        "web/public/help.html"
+      ],
+      "action": "更新",
+      "reason": "纠正与当前源码不符的运行、打包及功能描述",
+      "original_sha256": "B082535A1430E7082BC6802A356BC3A4B3E3DDE6FCE307FE1DCDCF144F9BB9E8"
+    },
+    {
+      "source": "tests/test_model_profiles.py",
+      "destinations": [
+        "tests/test_model_profiles.py"
+      ],
+      "action": "最小引用调整",
+      "reason": "同步夹具迁移，保留原有功能断言及未提交修改",
+      "original_sha256": "5AB3AB0F56E5E94AEFD0514564B8C3E4F7ADB07A74CB0F1ED89DE6F392AB9CE9"
+    },
+    {
+      "source": "web/electron-e2e/web2.spec.ts",
+      "destinations": [
+        "web/electron-e2e/web2.spec.ts"
+      ],
+      "action": "最小引用调整",
+      "reason": "同步夹具迁移，保留原有功能断言及未提交修改",
+      "original_sha256": "F28F3779A0A0537F7D663D28EFE0EDBD4AB5BFFE078BAB71121C58E454977FF8"
+    },
+    {
+      "source": "docs/gui/cloud-models-delivery.md",
+      "destinations": [
+        "docs/models.md",
+        "docs/archive/models.md",
+        "docs/acceptance.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "758D84A3F72E0F37E0F8F26FD4C270A2A76982F69F147ABBCB4F0F10D99ADAC1"
+    },
+    {
+      "source": "docs/gui/cloud-models-quickstart.md",
+      "destinations": [
+        "docs/models.md",
+        "docs/archive/models.md",
+        "docs/acceptance.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "259DBE9BAE646EDF155FD179C5B764411349117B69D8D5B9366EFFD3C7A14C35"
+    },
+    {
+      "source": "docs/gui/design-spec.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/acceptance.md",
+        "docs/archive/design-qt.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "34A4E2BEF05ED225D5BD6CACD84B1659CDA6353B6932F78C6415B1FF24E616E0"
+    },
+    {
+      "source": "docs/gui/electron-stage-0.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/development.md",
+        "docs/archive/electron-web1.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "4F32FB21B4FD9488CE465AE334FFE4380B4393221E494155C878ED64BD763ACE"
+    },
+    {
+      "source": "docs/gui/electron-stage-1-r1.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/development.md",
+        "docs/archive/electron-web1.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "2D65D5385A771B840AFD20D9CEC2BB23A88880659DE60F0197B9E4BFB983849B"
+    },
+    {
+      "source": "docs/gui/electron-stage-1-r2.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/development.md",
+        "docs/archive/electron-web1.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "27C0739B424C9F47001F38785EAFF8FB94A6E1158D7C255E584560155D70DB66"
+    },
+    {
+      "source": "docs/gui/electron-stage-1-r3.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/development.md",
+        "docs/archive/electron-web1.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "591C090CDF379E40D8976C556F7E11391129A6078B2CC412A6ED42222474AD33"
+    },
+    {
+      "source": "docs/gui/electron-stage-1-r4.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/development.md",
+        "docs/archive/electron-web1.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "4393FF1176837A1CBBCB0406784E916189348BB139B63B6FE52F11D3DC264C12"
+    },
+    {
+      "source": "docs/gui/electron-stage-1.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/development.md",
+        "docs/archive/electron-web1.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "5178F83887A89B36B5CF794F2038CA924F2FFCCAA84D2C371E7932BC91C76C58"
+    },
+    {
+      "source": "docs/gui/import-ui-update.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/status.md",
+        "docs/acceptance.md",
+        "docs/archive/web2.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "B93645629F0DE389A2C39B01551260918C9816EB41E9A78AD4EE09728554CDF5"
+    },
+    {
+      "source": "docs/gui/model-access-v2-delivery.md",
+      "destinations": [
+        "docs/models.md",
+        "docs/archive/models.md",
+        "docs/acceptance.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "588FEB5706BF1CDCFAAE6D3262E9291AFEFB49323C0EE0FCD0A90C7174E98AA1"
+    },
+    {
+      "source": "docs/gui/model-config-cloud.example.toml",
+      "destinations": [
+        "tests/fixtures/model-profiles/model-config-cloud.example.toml"
+      ],
+      "action": "迁移并去除机器绑定",
+      "reason": "保留旧配置解析与迁移回归",
+      "original_sha256": "DF9E1F132623A3B4C43DCD5B0792D436A75539B64B3D69C8FA9AFCBABFD9DBA4"
+    },
+    {
+      "source": "docs/gui/model-config-file-api.example.toml",
+      "destinations": [
+        "tests/fixtures/model-profiles/model-config-file-api.example.toml"
+      ],
+      "action": "迁移并去除机器绑定",
+      "reason": "保留旧配置解析与迁移回归",
+      "original_sha256": "6963EE85FE190DEE3019D127D0B5D77115EFFA4A342AAE52E4398E4E56B2B24D"
+    },
+    {
+      "source": "docs/gui/model-config-local-http.example.toml",
+      "destinations": [
+        "tests/fixtures/model-profiles/model-config-local-http.example.toml"
+      ],
+      "action": "迁移并去除机器绑定",
+      "reason": "保留旧配置解析与迁移回归",
+      "original_sha256": "852788DB44A418455307AEA6F5DF443B557DD66581C4B7702C2C22DFF909C83E"
+    },
+    {
+      "source": "docs/gui/model-config-local-ready.toml",
+      "destinations": [
+        "tests/fixtures/model-profiles/model-config-local-ready.toml"
+      ],
+      "action": "迁移并去除机器绑定",
+      "reason": "保留旧配置解析与迁移回归",
+      "original_sha256": "94E7542BF65642716A04B3F591A16D0BE319DF7B6BA2CDB85C50BD683CD1717D"
+    },
+    {
+      "source": "docs/gui/model-config-local.example.toml",
+      "destinations": [
+        "tests/fixtures/model-profiles/model-config-local.example.toml"
+      ],
+      "action": "迁移并去除机器绑定",
+      "reason": "保留旧配置解析与迁移回归",
+      "original_sha256": "3F79711181B191FDD015B47C1C161DD4874526E6C442A74686B841F0ABAAD220"
+    },
+    {
+      "source": "docs/gui/model-config-ollama.example.toml",
+      "destinations": [
+        "tests/fixtures/model-profiles/model-config-ollama.example.toml"
+      ],
+      "action": "迁移并去除机器绑定",
+      "reason": "保留旧配置解析与迁移回归",
+      "original_sha256": "AF8A6712B784276E44A0779747F54BEF926B8AB62B9E6AFA8227C067119BF3F9"
+    },
+    {
+      "source": "docs/gui/model-config-sentence-transformers.example.toml",
+      "destinations": [
+        "tests/fixtures/model-profiles/model-config-sentence-transformers.example.toml"
+      ],
+      "action": "迁移并去除机器绑定",
+      "reason": "保留旧配置解析与迁移回归",
+      "original_sha256": "EA291B955A85A346A464B82516DB685FF3C5C4CF14D24A2A57AED20CE031A125"
+    },
+    {
+      "source": "docs/gui/model-configuration-v2.md",
+      "destinations": [
+        "docs/models.md",
+        "docs/archive/models.md",
+        "docs/acceptance.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "345DC1330A153F6BA1BB44BA2AA38C3C5745C2924E693E7D7CCFCB29F44F1099"
+    },
+    {
+      "source": "docs/gui/model-services-v3-delivery.md",
+      "destinations": [
+        "docs/models.md",
+        "docs/archive/models.md",
+        "docs/acceptance.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "54D64F74A036AA7A520B28DCEBB576EA5ABEDE5A6DC1EC285964027988F450F2"
+    },
+    {
+      "source": "docs/gui/model-services-v3.md",
+      "destinations": [
+        "docs/models.md",
+        "docs/archive/models.md",
+        "docs/acceptance.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "AB64BACF48BEC2A6E4CF894B3DFF4EE54F3F9FF832EC665A42C5BAE2CA535B38"
+    },
+    {
+      "source": "docs/gui/README.md",
+      "destinations": [
+        "docs/gui/README.md"
+      ],
+      "action": "精简",
+      "reason": "保留兼容导航与截图目录说明",
+      "original_sha256": "5509D03F4C788791372BF00D327886FC83C10ACAF52277D7E19D3965A5D71012"
+    },
+    {
+      "source": "docs/gui/review.html",
+      "destinations": [
+        "docs/archive/review.html"
+      ],
+      "action": "归档并更新链接",
+      "reason": "保留历史评审稿，明确不作为现行规范",
+      "original_sha256": "3E08145DCDFE9DAECEF1F2D2F5E7DE91BFE188F501E9DFB11F43B0F1E8C650D6"
+    },
+    {
+      "source": "docs/gui/stage-1.md",
+      "destinations": [
+        "docs/acceptance.md",
+        "docs/archive/design-qt.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "1884544C020C08BFA3387211F05BE4D9C62F2FB704A713D0AAA935A3E72E1183"
+    },
+    {
+      "source": "docs/gui/stages.md",
+      "destinations": [
+        "docs/acceptance.md",
+        "docs/archive/design-qt.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "D664B697156A79F1D651F3B49FD1FEFA6BC9CA1D9017DD38BCE349648FAC56A4"
+    },
+    {
+      "source": "docs/gui/web-plan.md",
+      "destinations": [
+        "docs/development.md",
+        "docs/behavior.md",
+        "docs/status.md",
+        "docs/archive/electron-web1.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "FCF92697B16B317E223E49FBD7856D91997CC881D7D07728C1CBB6606ADEED41"
+    },
+    {
+      "source": "docs/gui/web-stage-0.md",
+      "destinations": [
+        "docs/acceptance.md",
+        "docs/archive/design-qt.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "3D5527081C6BB343BF29CA2C0FFA4351C6BAD06E71DA2A60F733A261AF2D54A6"
+    },
+    {
+      "source": "docs/gui/web-stage-1.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/development.md",
+        "docs/archive/electron-web1.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "F226EC4894ADEA2F4665B260FC81148574AD31A82B848109E16D277DC891BC16"
+    },
+    {
+      "source": "docs/gui/web-stage-2-r1.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/status.md",
+        "docs/acceptance.md",
+        "docs/archive/web2.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "EF1BF2AD14A88AB62BE42F0294C9332FA395AA6A5BAC64DA00C3F2A32547F3A9"
+    },
+    {
+      "source": "docs/gui/web-stage-2-r2-layout-r1.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/status.md",
+        "docs/acceptance.md",
+        "docs/archive/web2.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "453EF669AE8FD09C095D2A14DF61A6DBF01E23A1043C2F7AF1C9998CE697CABF"
+    },
+    {
+      "source": "docs/gui/web-stage-2-r2-models.md",
+      "destinations": [
+        "docs/models.md",
+        "docs/archive/models.md",
+        "docs/acceptance.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "AD56CDEF5760A8496BD968FD7C9DB68C9F1A49660E490DE21A7DE71483B8048A"
+    },
+    {
+      "source": "docs/gui/web-stage-2-r2-task-flow.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/status.md",
+        "docs/acceptance.md",
+        "docs/archive/web2.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "D0BA06FBE8F68B2987130FC48A1F403C95211076C6CD9C9CCF142127D876AEEB"
+    },
+    {
+      "source": "docs/gui/web-stage-2-r2.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/status.md",
+        "docs/acceptance.md",
+        "docs/archive/web2.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "182EE35DFDB6F98E2354E0F217174FC7008220E473EE5432599802E2F1F711AF"
+    },
+    {
+      "source": "docs/gui/web-stage-2-r3-actions.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/status.md",
+        "docs/acceptance.md",
+        "docs/archive/web2.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "8F65AF8DB9449C90AC73D6E4DDBC0A86F2548BB2D3D9B4F6EC8FDEA0C1023992"
+    },
+    {
+      "source": "docs/gui/web-stage-2.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/status.md",
+        "docs/acceptance.md",
+        "docs/archive/web2.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "8DEDD7B25E403A915901E25091E9CB822F0D1B2CA608BF087356918DE2F3ED38"
+    },
+    {
+      "source": "docs/gui/acceptance/electron-stage-0.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/development.md",
+        "docs/archive/electron-web1.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "4B9F1B596207EB2C3FC32968C40D2571ED46FFB653AE999199AC0D8373F318A0"
+    },
+    {
+      "source": "docs/gui/acceptance/electron-stage-1.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/development.md",
+        "docs/archive/electron-web1.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "CB33D451A91174A174A758E5A74392EEBA97A9BD2E5D5CDFB9BA0A1A73A65722"
+    },
+    {
+      "source": "docs/gui/acceptance/stage-0-r1.md",
+      "destinations": [
+        "docs/acceptance.md",
+        "docs/archive/design-qt.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "EDA418934478B39D93390F957A3194FFD8910FBE7435739B394EB248BD5D3908"
+    },
+    {
+      "source": "docs/gui/acceptance/stage-0-r2.md",
+      "destinations": [
+        "docs/acceptance.md",
+        "docs/archive/design-qt.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "F2EF0D6162BF95D85FF879ED708E264EFA19EE067E0D1C5AAD680DD7584E6949"
+    },
+    {
+      "source": "docs/gui/acceptance/stage-0-report.md",
+      "destinations": [
+        "docs/acceptance.md",
+        "docs/archive/design-qt.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "41E96556EF9E919BB562AAAF24D2F7058E7B41969FB67BE488DBF419191F31F8"
+    },
+    {
+      "source": "docs/gui/acceptance/stage-0.md",
+      "destinations": [
+        "docs/acceptance.md",
+        "docs/archive/design-qt.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "5387452DDEF17F30EA6A2BE3ACD7F31D2795790638E1C99FF070B05A36F34FEF"
+    },
+    {
+      "source": "docs/gui/acceptance/stage-1.md",
+      "destinations": [
+        "docs/acceptance.md",
+        "docs/archive/design-qt.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "B67C0D3EAA079942149BE68008761AC081C6EA752C5551C09FDD84A9AFA25917"
+    },
+    {
+      "source": "docs/gui/acceptance/web-stage-0.md",
+      "destinations": [
+        "docs/acceptance.md",
+        "docs/archive/design-qt.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "69E1EF5ADC985D98A185184F6CA4EF96E8ADEAA3F88C4134F8E1ED1B35C772E3"
+    },
+    {
+      "source": "docs/gui/acceptance/web-stage-1.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/development.md",
+        "docs/archive/electron-web1.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "412D83E463FC53A6A8A2A222999D27A1682C07DC422351787A9FA81475E394CE"
+    },
+    {
+      "source": "docs/gui/acceptance/web-stage-2-r2-layout-r1.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/status.md",
+        "docs/acceptance.md",
+        "docs/archive/web2.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "C5DFB4851AE9C9F6C6C0531BACE7A5D5591DD554B50B4CCF14E21366B1D504F0"
+    },
+    {
+      "source": "docs/gui/acceptance/web-stage-2-r2-layout.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/status.md",
+        "docs/acceptance.md",
+        "docs/archive/web2.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "0FF993815F569FE9C904F25E6D74471C458F8EBB3B13B05EEC094FE89C1E81BA"
+    },
+    {
+      "source": "docs/gui/acceptance/web-stage-2-r2-models.md",
+      "destinations": [
+        "docs/models.md",
+        "docs/archive/models.md",
+        "docs/acceptance.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "32B47E2BB381C0691A0A07697D9C274877007C13C7186F7A505FD0137E9F4FAD"
+    },
+    {
+      "source": "docs/gui/acceptance/web-stage-2-r2-task-flow.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/status.md",
+        "docs/acceptance.md",
+        "docs/archive/web2.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "BADA0EAAA12E936DB7B2AB27570F65670DE3D8F6B9BFFFE89CE5B106E95F67B3"
+    },
+    {
+      "source": "docs/gui/acceptance/web-stage-2-r3-actions.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/status.md",
+        "docs/acceptance.md",
+        "docs/archive/web2.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "07650D1450B64F8F58B7C41DCCDF54A5AE20FEB6D22AF37542397A1BB66200B9"
+    },
+    {
+      "source": "docs/gui/acceptance/web-stage-2.md",
+      "destinations": [
+        "docs/behavior.md",
+        "docs/status.md",
+        "docs/acceptance.md",
+        "docs/archive/web2.md"
+      ],
+      "action": "提炼合并后删除",
+      "reason": "保留有效规则、独有决策与验收边界，删除重复过程和过时操作",
+      "original_sha256": "9B67ABAEE63C85D181636B8C1225528BABAE195285C34FA6913852B8C11E083C"
+    },
+    {
+      "source": "docs/gui/assets/cloud-model-fields.png",
+      "destinations": [
+        "docs/gui/assets/cloud-model-fields.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "DA2C32F2699605D6A4AD04401A622FCE210CF1B4F66EEAFBF81B2C6163FA05F0"
+    },
+    {
+      "source": "docs/gui/assets/cloud-model-import.png",
+      "destinations": [
+        "docs/gui/assets/cloud-model-import.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "EDF36DE48C92184C3C6C5F163FBEDC04B72B57FF9D6D63AAFFBC5A59EEFB47AF"
+    },
+    {
+      "source": "docs/gui/assets/electron-host-workspace.png",
+      "destinations": [
+        "docs/gui/assets/electron-host-workspace.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "C8A79FEBDE486523CF68116671A58E7CDDA1D122BABB5F329A656266B5264233"
+    },
+    {
+      "source": "docs/gui/assets/electron-panel-document.png",
+      "destinations": [
+        "docs/gui/assets/electron-panel-document.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "B9DDE1FEA4711A52C81FF0FB4957FF0AF90545AB12A6F66994B7AD5F61B6E6BF"
+    },
+    {
+      "source": "docs/gui/assets/electron-panel-split.png",
+      "destinations": [
+        "docs/gui/assets/electron-panel-split.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "345427DC21BA81DC531C3E41DDA2F614C545746BC5503563A3EF791A08ADAFCA"
+    },
+    {
+      "source": "docs/gui/assets/electron-stage1-r1-reader.png",
+      "destinations": [
+        "docs/gui/assets/electron-stage1-r1-reader.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "1B38BB8DFD1264850D669FC97598C4BFEE95981610B0132952B8D83AD269E075"
+    },
+    {
+      "source": "docs/gui/assets/electron-stage1-r1-search.png",
+      "destinations": [
+        "docs/gui/assets/electron-stage1-r1-search.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "ADFB0700D00F53579307CC3BEBEF9EB85379C18276D05F3362C8AB6E09156805"
+    },
+    {
+      "source": "docs/gui/assets/electron-stage1-r1-timeline.png",
+      "destinations": [
+        "docs/gui/assets/electron-stage1-r1-timeline.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "A4B3A6E504EAD90BB3B6A12E768711C18CB1E1B742888EA3A5092BEABD632321"
+    },
+    {
+      "source": "docs/gui/assets/electron-stage1-r2-tabs.png",
+      "destinations": [
+        "docs/gui/assets/electron-stage1-r2-tabs.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "D25AA13C304D0A06B23FA0F7C7CEDA20B0414E45F28225A0E2209EAF50702EE4"
+    },
+    {
+      "source": "docs/gui/assets/electron-stage1-r2-workspace.png",
+      "destinations": [
+        "docs/gui/assets/electron-stage1-r2-workspace.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "558AC1597F690E266DD1531CFCF38B9D0EAB6FB883FE11784FC71C1C7C4340ED"
+    },
+    {
+      "source": "docs/gui/assets/electron-stage1-r3-drop-target.png",
+      "destinations": [
+        "docs/gui/assets/electron-stage1-r3-drop-target.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "229457E16FCD790E6379BA236BBEE3EE40CC93F7A71316D776D1453505B34740"
+    },
+    {
+      "source": "docs/gui/assets/electron-stage1-r3-layout.png",
+      "destinations": [
+        "docs/gui/assets/electron-stage1-r3-layout.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "1DD19AD7E1486ADC57B4769E7DE439F54607291CF6ED779F5466D73125D57E93"
+    },
+    {
+      "source": "docs/gui/assets/electron-stage1-r3-new-tab.png",
+      "destinations": [
+        "docs/gui/assets/electron-stage1-r3-new-tab.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "E88CC6D7FB6E9B80A5A32EEFE69615621F826F2022678682CC965483841CE917"
+    },
+    {
+      "source": "docs/gui/assets/electron-stage1-r4-batch.png",
+      "destinations": [
+        "docs/gui/assets/electron-stage1-r4-batch.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "736BEBF0ED733370422851F27E2DEB7CB11A036CF47CBA22E6466A8F9DF2CCE9"
+    },
+    {
+      "source": "docs/gui/assets/electron-stage1-r4-hit-navigator.png",
+      "destinations": [
+        "docs/gui/assets/electron-stage1-r4-hit-navigator.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "52CD1AA21C3C25835578D4ACE1E391FF754E8D5F51C1F07E6FBE4BCD983CA721"
+    },
+    {
+      "source": "docs/gui/assets/electron-stage1-r4-menu.png",
+      "destinations": [
+        "docs/gui/assets/electron-stage1-r4-menu.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "728A62D5C0C28D374F7D760325313BD4F1EB51FB234E3FFD0D7E8C56A4833039"
+    },
+    {
+      "source": "docs/gui/assets/import-ui-narrow.png",
+      "destinations": [
+        "docs/gui/assets/import-ui-narrow.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "C15ED0C03A0321EE70F25EE8C70CF63FD80C5C39B19ACC2B8097DAB802A1BD09"
+    },
+    {
+      "source": "docs/gui/assets/import-ui-wide.png",
+      "destinations": [
+        "docs/gui/assets/import-ui-wide.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "1C9C9CCE010A7BFE7F62ECE8101E082E851C7DF44146DED5BE9FED7753A128CE"
+    },
+    {
+      "source": "docs/gui/assets/model-services-v3-import.png",
+      "destinations": [
+        "docs/gui/assets/model-services-v3-import.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "C5A9C1581C0D8D3D7BE9F1AB642AA9BCFB4EEB9648397D117C80DF316965A07F"
+    },
+    {
+      "source": "docs/gui/assets/model-services-v3-settings.png",
+      "destinations": [
+        "docs/gui/assets/model-services-v3-settings.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "A18AB8774F166EEE59BBFAEE1B8DD89C707A5CF8E6741048FB031176272EE765"
+    },
+    {
+      "source": "docs/gui/assets/review-r1-import.jpg",
+      "destinations": [
+        "docs/gui/assets/review-r1-import.jpg"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "18EB88AFA7DDBF30FD4B9EECDCDAE4ABF26AF5AA45BD31457C53C68773FEAE2F"
+    },
+    {
+      "source": "docs/gui/assets/review-r1-management.jpg",
+      "destinations": [
+        "docs/gui/assets/review-r1-management.jpg"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "EB4E7ED75E23ACCBEA3D5F29BC40A19BC594B1414DBC753CD207821270A9C81C"
+    },
+    {
+      "source": "docs/gui/assets/review-r1-workbench.jpg",
+      "destinations": [
+        "docs/gui/assets/review-r1-workbench.jpg"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "9602751DD135B9C32CCD2E7C12E7F95D6464D37876535A4CFE45681D8AE0A67C"
+    },
+    {
+      "source": "docs/gui/assets/review-r2-navigation.jpg",
+      "destinations": [
+        "docs/gui/assets/review-r2-navigation.jpg"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "F8D6553ACDC6647E6D8D4AF66A7163126917A2FA1560A0C0EBD980D402F4496A"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-catalogue.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-catalogue.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "A7543C18573CB6285A72BF16379133C53CD6407487ED573E97945B4E7A62AD30"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-cpu.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-cpu.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "AA435D5CCAAF3AC1B8E9FF86191C95D4184683986691F3F02B1707AB492CAE52"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-preflight.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-preflight.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "1D33EE9D233AF87608D4870609ED5C8B4D32123989FD38E4B47E3958F3FEA333"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r1-reader.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r1-reader.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "E950D877D10BF42B1EE085626C3B8F1D331E77EDDD44FE36D7550DD1A7409388"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r1-search.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r1-search.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "F29FD6E41B84CBF580FE47925E0714AFEA584B789CDEC51FCAC3E12BCE2D4DD0"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r2-layout-history.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r2-layout-history.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "C6854A8E9E4ABC85DD1FC5107810950A30506A64637E7638D4E718CD1160F6DF"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r2-layout-menu.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r2-layout-menu.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "99BEB2990AEDD86AF38F3D53E6A76A2F6DC2AC3DF9E7565E69E94D27E7B33207"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r2-layout-r1-import.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r2-layout-r1-import.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "C2BD0D3293E50E4E61B783442D9457C0D8E02E1D0AACAF83D9DF36DF3DF63A90"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r2-layout-r1-summary.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r2-layout-r1-summary.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "34A58ECBA7A1C52F1B58995B19F48CFF014C74823B9B4FBA9EA04C0F81277BCB"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r2-layout-r1-welcome.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r2-layout-r1-welcome.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "B51838747AB83E364B3C29C159A25FA1E5FECFC5C71DF67782C474D366934849"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r2-layout-welcome.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r2-layout-welcome.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "F651DDA68E37F078C04229BF728633660D92247C373E2917C86C300304DC95AF"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r2-models-gpu-cancel.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r2-models-gpu-cancel.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "8C0BA628E73D123BEA42C1FE33709B47CA7AE35F19EB9836EFA6E5219783D17C"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r2-models-import.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r2-models-import.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "71289CF520BABDBD9484D8A026E73AB3509EEADF844E24772145A46D11052C26"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r2-models-settings.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r2-models-settings.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "E1BEE41E1A16F6EC2872E4D1A6DC494AA31AE779BE0F7D18B3FBD0941E4C508F"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r2-task-flow-chunks.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r2-task-flow-chunks.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "BA6664A4963787AAF310D50114DFF9E3F6691C6DAA6838553C0CFEBF58C93C9B"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r2-task-flow-queue.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r2-task-flow-queue.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "D3DD22CFEB36AFDFB63AEC8F810244A3077ADFBA76E1112654FE9C5AEF48A533"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r2-task-flow-settings.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r2-task-flow-settings.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "3898AC588F27CF210F8EB426979A5CE323D4BAA6E2E8CCB1E64FF807888A1329"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r3-file-progress.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r3-file-progress.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "2209AE5A9B64A74DB8DAB4B95F54308E2A5CE41532770E575AB50B5B44C3F1F1"
+    },
+    {
+      "source": "docs/gui/assets/web-stage2-r3-source-metadata.png",
+      "destinations": [
+        "docs/gui/assets/web-stage2-r3-source-metadata.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "A399EFF34FEECB641CC2ED40E39C29EF36DA8FA70E6048C68CBFD920085E72D6"
+    },
+    {
+      "source": "docs/gui/assets/web0-advanced-search.jpg",
+      "destinations": [
+        "docs/gui/assets/web0-advanced-search.jpg"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "2A19A9A29039F874C7E596CD7184B102CA6714EB7C9F17DAF4F12D4A84D5FEA1"
+    },
+    {
+      "source": "docs/gui/assets/web0-modern-workbench.jpg",
+      "destinations": [
+        "docs/gui/assets/web0-modern-workbench.jpg"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "B406ED7C21752E7BFAE181A5A5B5C8DC7525D4E1B1F9BA65F2E394C9894E6511"
+    },
+    {
+      "source": "docs/gui/assets/web1-advanced-search.png",
+      "destinations": [
+        "docs/gui/assets/web1-advanced-search.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "F568B0F5DFC4B2834182725CE4900EE9A0812A4B853CBBF2A0031DEDD0869281"
+    },
+    {
+      "source": "docs/gui/assets/web1-expanded-reader.png",
+      "destinations": [
+        "docs/gui/assets/web1-expanded-reader.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "210BFA869F2F46DDD92440D6C4A0606622C577B34197366A419489DBC60C22DD"
+    },
+    {
+      "source": "docs/gui/assets/web1-parallel-reader.png",
+      "destinations": [
+        "docs/gui/assets/web1-parallel-reader.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "11BE98997408127DC75E971E2C0376A72C1928DFDF6A24E2C0B000391807AA94"
+    },
+    {
+      "source": "docs/gui/assets/web1-search-hits.png",
+      "destinations": [
+        "docs/gui/assets/web1-search-hits.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "71188BBA7FD500141BA808385D8D841D22450A8DB53DD8AACCD65F65120E25ED"
+    },
+    {
+      "source": "docs/gui/assets/web1-workbench-preview.png",
+      "destinations": [
+        "docs/gui/assets/web1-workbench-preview.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "38A1CAD83AEE555379EA45294F05CF31C05A273ACD4ED20E90955AFE6ADFC511"
+    },
+    {
+      "source": "docs/gui/assets/workbench-preview-closed.png",
+      "destinations": [
+        "docs/gui/assets/workbench-preview-closed.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "C20547ED13D84F09563991161244F5FA9BA8D1E4E01FFE508B3BCF1C53B51A68"
+    },
+    {
+      "source": "docs/gui/assets/workbench-preview-open.png",
+      "destinations": [
+        "docs/gui/assets/workbench-preview-open.png"
+      ],
+      "action": "保留",
+      "reason": "原截图证据及截图工具路径保留",
+      "original_sha256": "35802054BD08D8939BFC152C3CBCBBB69BA1E15E2004247F5B28AD13D56BF4F0"
+    },
+    {
+      "source": "docs/gui/model-services-v3/custom-embedding.example.toml",
+      "destinations": [
+        "examples/model-services/custom-embedding.example.toml"
+      ],
+      "action": "迁移",
+      "reason": "现行 schema3 示例集中管理",
+      "original_sha256": "332B82EE31E17BEA5872C31CDEF769F76626153DE948071692B514A35B13E001"
+    },
+    {
+      "source": "docs/gui/model-services-v3/custom-vision.example.toml",
+      "destinations": [
+        "examples/model-services/custom-vision.example.toml"
+      ],
+      "action": "迁移",
+      "reason": "现行 schema3 示例集中管理",
+      "original_sha256": "EEF293F498AA5A820B8D8E85DCF13132C08BFD61FEE3BCA452FBF37CA1B84265"
+    },
+    {
+      "source": "docs/gui/model-services-v3/ingestion.example.toml",
+      "destinations": [
+        "examples/model-services/ingestion.example.toml"
+      ],
+      "action": "迁移",
+      "reason": "现行 schema3 示例集中管理",
+      "original_sha256": "4E174CE3567E27CBF95D9C62AE0BD1EB77F885B4982029A72F6857F50D8EB79F"
+    },
+    {
+      "source": "docs/gui/model-services-v3/mineru.example.toml",
+      "destinations": [
+        "examples/model-services/mineru.example.toml"
+      ],
+      "action": "迁移",
+      "reason": "现行 schema3 示例集中管理",
+      "original_sha256": "6CB4EF48C356DB8AB6A3FAE5661E07DB279F9978C2A00702168BEA4E7E2790B2"
+    },
+    {
+      "source": "docs/gui/model-services-v3/paddleocr.example.toml",
+      "destinations": [
+        "examples/model-services/paddleocr.example.toml"
+      ],
+      "action": "迁移",
+      "reason": "现行 schema3 示例集中管理",
+      "original_sha256": "3B697EBF90F3AFA1FC9DA619A185EC0FA202CF2CAE7535FD0AE254AB6ED32CC3"
+    },
+    {
+      "source": "docs/gui/model-services-v3/qwen.example.toml",
+      "destinations": [
+        "examples/model-services/qwen.example.toml"
+      ],
+      "action": "迁移",
+      "reason": "现行 schema3 示例集中管理",
+      "original_sha256": "849BD5B3E64746F4F7DD4CBFAD5779EF64A958D92EE66EA2D29DBC8D3F93E0BB"
+    }
+  ]
+}

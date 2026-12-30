@@ -1,0 +1,24 @@
+{
+  "name": "redstart",
+  "version": "0.4.0",
+  "description": "用水渠检索本地史料，繁简同查、按日期查报刊、阅读原页与核验引文，按库授权整理文献和维护资料。",
+  "license": "AGPL-3.0-only",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "水渠 Redstart",
+    "shortDescription": "查史料、核引文，整理本地资料库",
+    "longDescription": "按别名检索史料、核对原页和引文。支持繁简同查、精确出版日期筛选、前后期定位及空白页统计。全文检索超时后可缩小范围继续查询。按库授权后可批量建目、补录分页正文、查询提交回执，也可编目、标注、导入导出、处理模型任务和维护资料库。",
+    "developerName": "Redstart",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "brandColor": "#C55C2D",
+    "logo": "./assets/redstart.png",
+    "composerIcon": "./assets/redstart.png",
+    "defaultPrompt": [
+      "列出水渠已授权的资料库和可用操作",
+      "帮我检索史料，核对原文并给出可定位的出处",
+      "检查选定文献的 OCR 疑点"
+    ]
+  }
+}

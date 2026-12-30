@@ -1,0 +1,34 @@
+# 这是独立的入库业务配置，不是 schema3 服务文件。
+# 使用前先登记 paddleocr.example.toml 和 qwen.example.toml 中的服务。
+# 不填写 schema_version、API Key、Base URL、provider 或 protocol。
+
+[parser]
+enabled = true
+model_id = "ocr-paddle-vl"
+ocr_mode = "auto"
+language = "ch"
+enable_table = true
+enable_formula = true
+# 不写 page_range 即全部页面；也可取消下一行注释，按每个原件分别选择：
+# page_range = "2,4-6"
+
+[parser.request_chunking]
+mode = "auto"
+# 自定义时将 mode 改为 "custom"，并填写模型支持范围内的页数：
+# pages_per_chunk = 20
+
+[embedding]
+enabled = true
+model_id = "embedding-qwen"
+dimension = 1024
+# 默认沿用模型能力。CLI 兼容以下可选上限；GUI 不提供编辑，新任务自动沿用模型能力：
+# max_input_tokens = 4096
+
+[embedding.text_chunking]
+mode = "auto"
+# 程序按模型能力和本次输入预算自动确定 size / overlap，并冻结实际值。
+# 仍可用 mode = "balanced" 保持兼容的 800 / 100；
+# 自定义时将 mode 改为 "custom"，并填写以下字段：
+# size = 800
+# overlap = 100
+# size > 0 且 0 <= overlap < size，单位是字符，与 OCR 每片页数无关。

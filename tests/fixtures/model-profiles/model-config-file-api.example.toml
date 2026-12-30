@@ -1,0 +1,18 @@
+# schema2 历史兼容测试夹具；现行用户示例见 examples/model-services/。
+# 已实现的通用同步文件约定；不是任意供应商专有接口。
+# 可只登记 OCR；仅需向量化时再添加 [embedding]。
+schema_version = 2
+id = "my-file-ocr"
+name = "通用同步文件 OCR"
+workers = 2
+vectorize = false
+
+[ocr]
+deployment = "cloud"
+adapter = "file-vision"
+model = "replace-with-your-model"
+base_url = "https://example.invalid/ocr"
+key_env = "SK_MODEL_VISION_API_KEY"
+timeout = 120
+chunk_pages = 20
+chunk_mb = 10

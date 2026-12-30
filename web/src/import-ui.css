@@ -1,0 +1,90 @@
+/* Scoped reset for shadcn controls. Native widgets embedded in legacy forms
+ * keep their own borders, foregrounds and field padding. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./theme.css";
+
+@layer base {
+  :is(.import-modern, .search-modern),
+  :is(.import-modern, .search-modern) *,
+  :is(.import-modern, .search-modern) ::before,
+  :is(.import-modern, .search-modern) ::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--border);
+  }
+
+  :is(.import-modern, .search-modern) :is(
+    [data-slot="button"], [data-slot="input"], [data-slot="textarea"],
+    [data-slot="checkbox"], [data-slot="switch"], [data-slot$="-trigger"],
+    [data-slot="dialog-close"], [data-slot="sheet-close"]
+  ) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background-color: transparent;
+  }
+
+  :is(.import-modern, .search-modern) :is(h1, h2, h3, h4, h5, h6, p) {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  :is(.import-modern, .search-modern) table {
+    border-collapse: collapse;
+    border-color: inherit;
+    text-indent: 0;
+  }
+}
+
+:is(.import-modern, .search-modern) {
+  font-family: var(--font-sans);
+  color: var(--foreground);
+}
+
+:is(.import-modern, .search-modern) [data-slot="button"] {
+  cursor: pointer;
+}
+
+:is(.import-modern, .search-modern) [data-slot="button"]:disabled {
+  cursor: not-allowed;
+}
+
+/* Keep one set of task actions and one accessible table across rail resizes. */
+@container task-history (width < 944px) {
+  .task-history-view .history-table,
+  .task-history-view .history-table tbody { display: block; width: 100%; }
+  .task-history-view .history-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .task-history-view .history-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    height: auto;
+    gap: 8px 16px;
+    padding: 16px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 0;
+  }
+  .task-history-view .history-table td {
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .task-history-view .history-table td:nth-child(n + 3) { grid-column: 1 / -1; }
+}
+@container task-history (width < 384px) {
+  .task-history-view .history-table tbody tr { grid-template-columns: minmax(0, 1fr); }
+}

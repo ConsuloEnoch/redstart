@@ -1,0 +1,18 @@
+# UTF-8；使用 MinerU 原生批量文档协议。
+schema_version = 3
+id = "ocr-mineru"
+name = "MinerU 文档解析"
+type = "ocr"
+provider = "MinerU"
+protocol = "mineru-api"
+model = "vlm"
+# 当前另一个支持的模型 ID 为 pipeline。
+base_url = "https://mineru.net/api/v4"
+key_env = "SK_MINERU_API_KEY"
+enabled = true
+
+# Windows 可选，默认使用系统网络。仅支持官方主机，详见 docs/models.md。
+# mineru_direct = true
+
+# 业务层 OCR 模式支持 auto / force；不支持 off。
+# 要完全跳过解析，请在业务层设置 parser.enabled = false。

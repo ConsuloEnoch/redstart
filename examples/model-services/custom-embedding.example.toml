@@ -1,0 +1,19 @@
+# UTF-8；仅适用于 OpenAI Embeddings 兼容服务。
+schema_version = 3
+id = "embedding-custom"
+name = "自定义文本向量"
+type = "embedding"
+provider = "OpenAI"
+protocol = "openai-compatible"
+model = "replace-with-your-embedding-model"
+base_url = "https://replace-with-your-api.example/v1"
+key_env = "SK_CUSTOM_EMBEDDING_API_KEY"
+enabled = true
+
+[capabilities]
+# 当前默认保守上限为 512。核实服务限制后再修改；只允许 32–128000。
+max_input_tokens = 512
+
+# 不在此填写 dim / dimension / supported_dimensions，也不伪造 [test]。
+# 保存后先测试连接，程序测得实际维度；业务配置再选择该维度。
+# 此协议不会发送 dimension 来强迫服务压缩返回向量。

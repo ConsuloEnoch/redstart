@@ -1,0 +1,195 @@
+/* Reader controls use the same theme without introducing a global reset. */
+.reader-modern, .reader-modern *, .reader-modern ::before, .reader-modern ::after { box-sizing: border-box; }
+.reader-modern { font-family: var(--font-sans); color: var(--foreground); }
+/* Dockview owns the shell below its Vue host and reads theme tokens on that shell. */
+.reader-dockview-viewport > .reader-dockview {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.reader-dockview > .dockview-theme-light {
+  --dv-tabs-and-actions-container-font-size: 14px;
+  --dv-background-color: var(--background);
+  --dv-group-view-background-color: var(--background);
+  --dv-tabs-and-actions-container-background-color: var(--muted);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--card);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--card);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--muted);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--muted);
+  --dv-activegroup-visiblepanel-tab-color: var(--foreground);
+  --dv-activegroup-hiddenpanel-tab-color: var(--muted-foreground);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--foreground);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--muted-foreground);
+  --dv-paneview-active-outline-color: var(--ring);
+  --dv-edge-dock-indicator-color: var(--primary);
+  --dv-smart-guides-color: var(--primary);
+  --dv-dnd-compass-color: var(--primary);
+  --dv-dnd-compass-cell-color: color-mix(in srgb, var(--primary) 25%, transparent);
+  --dv-dnd-compass-edge-cell-color: color-mix(in srgb, var(--primary) 12%, transparent);
+  --dv-dnd-compass-active-cell-color: color-mix(in srgb, var(--primary) 50%, transparent);
+  --dv-drag-over-background-color: var(--dv-dnd-compass-cell-color);
+  --dv-drag-over-border-color: var(--primary);
+  --dv-icon-hover-background-color: var(--accent);
+  --dv-activegroup-visiblepanel-tab-border-color: var(--primary);
+  --dv-active-sash-color: var(--primary);
+  --dv-tab-divider-color: var(--border);
+  --dv-separator-border: var(--border);
+  --dv-paneview-header-border-color: var(--border);
+  --dv-tabs-and-actions-container-height: 40px;
+}
+.reader-session { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; height: 100%; overflow: clip; container: reader-session / size; background: var(--card); }
+.reader-toolbar, .reader-page-controls, .reader-mode-controls, .reader-mode-row,
+.reader-document-tools, .reader-proof-actions, .reader-source-toolbar, .reader-recovery {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0;
+}
+.reader-toolbar {
+  flex: none;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 24px;
+}
+.reader-mode-row { flex: 1 1 auto; gap: 8px 16px; justify-content: space-between; }
+.reader-mode-switch { margin-inline-start: auto; }
+.reader-document-tools { margin-inline-start: auto; }
+.reader-proof-actions { flex-basis: 100%; border-top: 1px solid var(--border); padding-top: 8px; }
+.reader-toolbar [aria-pressed="true"], .reader-aux-controls [aria-expanded="true"] { background: var(--accent); color: var(--accent-foreground); }
+.reader-mode-switch [aria-pressed="true"] { box-shadow: inset 0 -2px var(--accent-foreground); }
+.reader-page-buttons { display: inline-flex; gap: 8px; }
+.reader-page-arrow { display: none; }
+.reader-proof-heading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 33px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 24px;
+  font-weight: 500;
+}
+.reader-page-controls, .reader-page-field { font-size: 14px; font-variant-numeric: tabular-nums; }
+.reader-page-label { color: var(--muted-foreground); overflow-wrap: anywhere; }
+.reader-source-toolbar, .reader-recovery { padding: 8px 16px; border-bottom: 1px solid var(--border); }
+.reader-page-input, .reader-source-toolbar label { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; white-space: nowrap; }
+.reader-source-toolbar { flex-shrink: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 24px; }
+.reader-page-field { width: 72px; height: 32px; padding: 0 8px; }
+@container (width < 1024px) {
+  .reader-page-controls, .reader-mode-row { flex-basis: 100%; }
+}
+@container (width < 640px) {
+  .reader-page-buttons { margin-inline-start: auto; }
+  .reader-document-tools { margin-inline-start: 0; }
+}
+@container reader-session (width < 408px) {
+  .reader-page-arrow { display: block; }
+  .reader-page-action { width: 32px; padding: 0; }
+  .reader-page-action span, .reader-mode-switch svg { display: none; }
+  .reader-mode-row { column-gap: 8px; }
+}
+@container reader-session (width < 320px) {
+  .reader-aux-controls svg { display: none; }
+  .reader-page-controls { justify-content: space-between; }
+}
+@container reader-session (height < 384px) {
+  .reader-toolbar { max-height: max(48px, 40cqh); overflow-y: auto; overscroll-behavior: contain; }
+}
+.reader-secondary, .reader-status { font-size: 12px; line-height: 24px; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.reader-status { margin: 0; padding: 0 16px; }
+.reader-note-form { display: grid; gap: 16px; }
+.reader-workspace-body { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; overflow: clip; }
+.reader-main-content { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; overflow: clip; }
+.reader-reading-pane { container: reader-reading / inline-size; }
+.reader-hit-layout { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; overflow: clip; }
+.reader-hit-split, .reader-hit-pane, .reader-hit-body { min-width: 0; min-height: 0; }
+.reader-hit-pane, .reader-hit-body { display: flex; flex-direction: column; }
+.reader-search-dock { display: flex; flex: 0 0 auto; flex-direction: column; min-width: 0; min-height: 0; overflow: clip; border-bottom: 1px solid var(--border); background: var(--card); }
+.reader-search-summary { display: flex; flex: 0 0 auto; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px; font-size: 12px; line-height: 18px; font-weight: 400; border-bottom: 1px solid var(--border); }
+.reader-search-count { display: flex; flex-wrap: wrap; column-gap: 8px; font-variant-numeric: tabular-nums; }
+.reader-search-count [role="status"] { color: var(--info); }
+.reader-search-actions { display: inline-flex; align-items: center; gap: 8px; }
+.reader-search-query { flex: 1 1 64px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); }
+.reader-search-summary [data-slot="button"] { height: 24px; padding: 0 8px; font-size: 11px; line-height: 18px; font-weight: 400; gap: 8px; }
+.reader-search-list-area { display: flex; flex: 1; flex-direction: column; min-height: 0; max-height: min(192px, 25vh); overflow: clip; }
+.reader-hit-layout[data-side="true"] .reader-search-dock { flex: 1; border-bottom: 0; }
+.reader-hit-layout[data-side="true"] .reader-search-list-area { max-height: none; }
+.hit-section-list { flex: 1; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; overflow-anchor: none; font-size: 12px; line-height: 18px; }
+.hit-section-status { margin: 0; padding: 8px; font-size: 12px; line-height: 18px; overflow-wrap: anywhere; color: var(--muted-foreground); }
+.hit-section-status.text-destructive { color: var(--destructive); }
+.hit-section-rows { position: relative; margin: 0; padding: 0; list-style: none; }
+.hit-section-row { min-width: 0; border-bottom: 1px solid var(--border); }
+.hit-section-row.is-virtual { position: absolute; top: 0; left: 0; width: 100%; }
+.hit-section-row.is-selected { background: var(--accent); }
+.hit-section-row .hit-section-button { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: clip; width: 100%; height: auto; min-height: 0; padding: 8px; text-align: left; white-space: normal; border-radius: 0; font-size: 12px; line-height: 18px; font-weight: 400; }
+.hit-section-meta { color: var(--info); margin-inline-end: 8px; font-size: 11px; line-height: 18px; overflow-wrap: anywhere; }
+.hit-section-snippet { font-weight: 400; overflow-wrap: anywhere; }
+.hit-occurrence-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 8px 8px; font-size: 11px; line-height: 18px; }
+.hit-occurrence-controls [data-slot="button"] { height: 24px; padding: 0 8px; font-size: 11px; line-height: 18px; font-weight: 400; }
+.reader-target-loading { visibility: hidden; opacity: 0; pointer-events: none; }
+.reader-session [data-slot="alert"] { margin: 8px 16px; width: auto; }
+.reader-session [data-slot="button"] { cursor: pointer; }
+.reader-session [data-slot="button"]:disabled { cursor: not-allowed; }
+.reader-dialog { display: flex; flex-direction: column; width: min(672px, calc(100vw - 32px)); max-width: 672px; max-height: calc(100dvh - 32px); }
+.reader-dialog-text { flex: 1 1 auto; min-height: 0; height: min(480px, 60dvh); overflow: hidden; border: 1px solid var(--border); }
+.reader-navigation-dialog, .reader-navigation-alert { display: flex; flex-direction: column; width: min(512px, calc(100vw - 32px)); max-width: 512px; max-height: calc(100dvh - 32px); gap: 24px; overflow-y: auto; }
+.reader-numbering-dialog { display: flex; flex-direction: column; width: min(672px, calc(100vw - 32px)); max-width: 672px; max-height: calc(100dvh - 32px); gap: 24px; font-size: 16px; line-height: 24px; }
+.reader-numbering-dialog [data-slot="input"], .reader-numbering-dialog [data-slot="button"], .reader-label-operations [role="menuitem"] { font-size: 16px; line-height: 24px; }
+.reader-label-preview { max-height: 288px; border: 1px solid var(--border); border-radius: var(--radius-control); }
+.reader-dialog > [data-slot="dialog-header"], .reader-dialog > [data-slot="dialog-footer"], .reader-numbering-dialog > [data-slot="dialog-header"] { flex: none; }
+.reader-dialog, .reader-navigation-dialog, .reader-navigation-alert, .reader-numbering-dialog { overflow-wrap: anywhere; }
+.reader-numbering-details { align-self: flex-start; padding-inline: 0; border: 0; background: transparent; box-shadow: none; color: var(--primary); }
+.reader-navigation-dialog > [data-slot="dialog-header"], .reader-navigation-dialog > [data-slot="dialog-footer"], .reader-navigation-dialog > [role="alert"] { flex: 0 0 auto; }
+.reader-navigation-editor-fields { display: grid; flex: 1 1 auto; min-height: 0; gap: 8px; overflow-y: auto; padding: 0 8px; }
+.reader-navigation-editor-fields > label:not(:first-child) { margin-top: 8px; }
+.reader-navigation-dialog > p, .reader-navigation-alert > p { margin: 0; overflow-wrap: anywhere; }
+.reader-source-picker { min-width: 0; max-width: min(240px, 100%); height: 32px; padding: 0 8px; }
+.reader-hit-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0 16px; font-size: 12px; }
+.reader-aux-split, .reader-proof-split { min-width: 0; min-height: 0; }
+.reader-navigation-pane, .reader-reading-pane, .reader-source-pane, .reader-text-pane,
+.reader-text-context, .reader-navigation-container { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: clip; }
+.reader-text-context, .reader-navigation-container { flex: 1; }
+.reader-text-context:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.reader-navigation-container > .reader-navigation { flex: 1; min-width: 0; min-height: 0; overflow: auto; }
+.reader-navigation-pane.reader-drawer { position: absolute; inset: 0; z-index: 30; background: var(--card); }
+.reader-drawer-toolbar { flex-shrink: 0; padding: 8px; border-bottom: 1px solid var(--border); }
+.reader-source-details { flex-shrink: 0; min-width: 0; border-bottom: 1px solid var(--border); }
+.reader-source-details-content { padding: 0 16px 8px; font-size: 14px; line-height: 24px; overflow-wrap: anywhere; }
+.reader-source-pane > .reader-text-kernel, .reader-source-pane > .reader-pdf-kernel,
+.reader-source-pane > .reader-image-kernel, .reader-text-context > .reader-text-kernel { flex: 1; min-width: 0; min-height: 0; }
+.reader-context-menu { font-family: var(--font-sans); font-size: 14px; line-height: 24px; }
+.reader-context-menu [role="menuitem"] kbd { margin-inline-start: auto; padding-inline-start: 24px; font-family: inherit; font-size: 12px; line-height: 24px; letter-spacing: normal; white-space: nowrap; color: var(--muted-foreground); }
+
+/* Markdown fragments and CodeMirror decorations are rendered outside Vue's scoped DOM. */
+.reader-text-kernel .reader-markdown-preview {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding-inline: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  font-family: var(--font-serif);
+  line-height: 1.8;
+}
+.reader-text-kernel .reader-markdown-preview:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.reader-text-kernel .reader-markdown-preview :is(p, pre, table, blockquote) { margin: 0 0 16px; }
+.reader-text-kernel .reader-markdown-preview :is(h1, h2, h3, h4, h5, h6) { margin: 16px 0; font-weight: 600; line-height: 1.6; }
+.reader-text-kernel .reader-markdown-preview h1 { font-size: 1.33em; }
+.reader-text-kernel .reader-markdown-preview h2 { font-size: 1.11em; }
+.reader-text-kernel .reader-markdown-preview > :first-child { margin-top: 0; }
+.reader-text-kernel .reader-markdown-preview pre { padding: 16px; overflow: auto; background: var(--muted); white-space: pre; }
+.reader-text-kernel .reader-markdown-preview blockquote { padding-left: 16px; border-left: 2px solid var(--border); }
+.reader-text-kernel .reader-markdown-preview table { display: block; max-width: 100%; overflow: auto; border-collapse: collapse; }
+.reader-text-kernel .reader-markdown-preview :is(th, td) { padding: 8px 16px; border: 1px solid var(--border); }
+.reader-text-kernel .reader-markdown-preview img { max-width: 100%; }
+.reader-text-kernel .reader-search-hit { background: var(--search-hit); color: var(--search-hit-foreground); box-shadow: inset 0 -2px var(--search-hit-edge); }
+.reader-text-kernel :is(.reader-annotation-highlight, .reader-annotation-note) { background: var(--highlight); color: var(--highlight-foreground); }
+.reader-text-kernel .reader-annotation-underline { text-decoration: underline; text-decoration-color: var(--warning); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.reader-text-kernel .reader-annotation-note { border-bottom: 2px dotted var(--warning); }
+.reader-text-kernel .reader-color-info { background: var(--info-soft); text-decoration-color: var(--info); }
+.reader-text-kernel .reader-color-success { background: var(--success-soft); text-decoration-color: var(--success); }
+.reader-text-kernel .reader-color-destructive { background: var(--destructive-soft); text-decoration-color: var(--destructive); }

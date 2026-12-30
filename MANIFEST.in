@@ -1,0 +1,7 @@
+include README.md CHANGELOG.md RELEASE-CHECKLIST.md LICENSE THIRD_PARTY_NOTICES.md
+recursive-include migrations *.sql
+recursive-include gui/assets/fonts *.ttf *.txt *.md
+include assets/redstart/redstart-01-perch-orange.png integrations/agent-skill/SKILL.md
+include integrations/codex/*.json
+recursive-include integrations/codex/skills SKILL.md
+

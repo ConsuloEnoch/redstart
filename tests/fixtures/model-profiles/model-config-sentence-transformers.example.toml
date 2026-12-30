@@ -1,0 +1,29 @@
+# schema2 历史兼容测试夹具；现行用户示例见 examples/model-services/。
+# 完整 Sentence Transformers 本地模型目录；不是一个独立 .safetensors 文件。
+# 运行环境须已安装 sentence-transformers 及模型所需依赖。
+schema_version = 2
+id = "my-sentence-transformer"
+name = "本地 Sentence Transformers"
+vectorize = true
+
+[runtime]
+python = "./replace-with-environment/Scripts/python.exe"
+device = "auto"
+offline = true
+
+[embedding]
+deployment = "local"
+adapter = "sentence-transformers"
+model = "BAAI/bge-base-zh-v1.5"
+model_dir = "./replace-with-models/bge-base-zh-v1.5"
+dim = 768
+max_tokens = 512
+batch_size = 16
+timeout = 120
+# 某些模型要求查询/文档使用不同前缀；按模型说明填写。
+# query_prefix = "为这个句子生成表示以用于检索相关文章："
+# document_prefix = ""
+
+[embedding.options]
+# query_prompt_name = "query"
+# document_prompt_name = "document"

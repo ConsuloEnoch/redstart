@@ -1,0 +1,25 @@
+# schema2 历史兼容测试夹具；现行用户示例见 examples/model-services/。
+# Ollama 是服务协议；分类仍为本地/云端。本示例调用本机已部署模型。
+# 模型若由远端或 Ollama 云端推理，deployment 应改为 cloud。
+schema_version = 2
+id = "my-ollama-models"
+name = "本地 Ollama 服务"
+workers = 1
+vectorize = false
+
+[ocr]
+deployment = "local"
+adapter = "ollama"
+model = "replace-with-your-vision-model"
+base_url = "http://127.0.0.1:11434"
+timeout = 120
+
+[embedding]
+deployment = "local"
+adapter = "ollama"
+model = "replace-with-your-embedding-model"
+base_url = "http://127.0.0.1:11434"
+# 必须填写该模型的实际维度和输入上限；不会自动下载或切换模型。
+dim = 512
+max_tokens = 512
+timeout = 120

@@ -1,0 +1,139 @@
+/* GUI theme, revision 3, 2026-12-28.
+ * Source of semantic colors for the application shell, controls and reference.
+ * Keep the existing local Noto font files and their licences.
+ * Normative roles and usage: ../../docs/gui/design-system.md.
+ */
+
+:root {
+  --brand: #d6792e;
+  --titlebar: #202020;
+  --titlebar-foreground: #f8f7f4;
+  --titlebar-hover: #3b3b3b;
+  --titlebar-close: #c42b1c;
+  --titlebar-icon: #b6b6b6;
+  --search-hit: #cffafe;
+  --search-hit-foreground: #164e63;
+  --search-hit-edge: #0891b2;
+}
+
+:root, .import-modern, .search-modern, .reader-modern, .reader-dialog, [data-slot="dialog-overlay"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="select-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"], [data-slot="tooltip-content"] {
+  /* Warm surfaces, copper actions, apricot selection and a separate teal focus ring. */
+  --background: #f8f7f4;
+  --foreground: #22272d;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: #a54c13;
+  --primary-foreground: #ffffff;
+  --primary-hover: #863a0c;
+  --secondary: #eae8e3;
+  --secondary-foreground: var(--foreground);
+  --muted: #f2f1ed;
+  --muted-foreground: #555b61;
+  --accent: #fff0e1;
+  --accent-foreground: #853b12;
+  --border: #e2e0d9;
+  --border-strong: #c9c6bf;
+  --chart-muted: #c6d4da;
+  --chart-range: rgb(65 109 130 / 0.12);
+  --input: #76716c;
+  --ring: #0e6670;
+  --overlay: rgb(34 39 45 / 0.4);
+
+  /* Explicit foreground/background pairs; use text/icons as well as colour. */
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fef2f2;
+  --success: #15763a;
+  --success-on-accent: #166534;
+  --success-foreground: #ffffff;
+  --success-soft: #f0fdf4;
+  --warning: #92400e;
+  --warning-foreground: #ffffff;
+  --warning-soft: #fffbeb;
+  --info: #255b73;
+  --info-foreground: #ffffff;
+  --info-soft: #eef4f6;
+  --highlight: #fef3c7;
+  --highlight-foreground: #0f172a;
+  --chart-1: #416d82;
+  --chart-2: #526b78;
+
+  --sidebar: #f2f0eb;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  --radius: 0.5rem;
+  --radius-small: 0.25rem;
+  --radius-control: 0.5rem;
+  --radius-dialog: 1rem;
+  --elevation-overlay: 0 8px 24px rgb(34 39 45 / 0.16);
+  --elevation-dialog: 0 16px 48px rgb(34 39 45 / 0.2);
+}
+
+/* Keep Tailwind's default 4px unit. Use even spacing steps for the 8px grid. */
+@theme inline {
+  --font-sans: "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", serif;
+  --font-mono: Consolas, "Noto Sans Mono", monospace;
+
+  --color-brand: var(--brand);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-soft: var(--info-soft);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-search-hit: var(--search-hit);
+  --color-search-hit-foreground: var(--search-hit-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: var(--radius-small);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-control);
+  --radius-xl: var(--radius-dialog);
+  --shadow-overlay: var(--elevation-overlay);
+  --shadow-dialog: var(--elevation-dialog);
+}

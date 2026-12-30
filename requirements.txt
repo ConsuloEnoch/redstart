@@ -1,0 +1,4 @@
+# Compatibility installer: core GUI + local RAG, deliberately excludes Paddle.
+# OCR is mutually exclusive; install one of requirements/ocr-*.txt afterwards.
+# Includes TOMLkit for lossless shared model configuration updates.
+-r requirements/core-win-py311.txt

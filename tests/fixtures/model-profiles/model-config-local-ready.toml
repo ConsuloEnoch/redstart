@@ -1,0 +1,43 @@
+# 历史本地配置迁移测试夹具；路径为占位值，不要求本机安装模型。
+# 用于验证旧配置拆分为暂停的服务；不发起推理或下载模型。
+# 历史本地验收配置，当前本地模型调用已暂停；保留供以后恢复开发参考。
+schema_version = 2
+id = "local-ready"
+name = "本机本地 OCR 与向量模型"
+workers = 1
+local_instances = 1
+vectorize = false # 改为 true：导入正文后自动向量化
+
+[runtime]
+python = "./replace-with-environment/Scripts/python.exe"
+device = "cpu"
+offline = true
+
+[ocr]
+deployment = "local"
+adapter = "paddleocr"
+model = "PP-OCRv6"
+lang = "chinese_cht"
+cache_dir = "./replace-with-paddlex-cache"
+timeout = 120
+render_dpi = 300
+
+[ocr.options]
+text_detection_model_name = "PP-OCRv6_medium_det"
+text_detection_model_dir = "./replace-with-paddlex-cache/official_models/PP-OCRv6_medium_det"
+text_recognition_model_name = "PP-OCRv6_medium_rec"
+text_recognition_model_dir = "./replace-with-paddlex-cache/official_models/PP-OCRv6_medium_rec"
+use_doc_orientation_classify = false
+use_doc_unwarping = false
+use_textline_orientation = false
+
+[embedding]
+deployment = "local"
+adapter = "fastembed"
+model = "BAAI/bge-small-zh-v1.5"
+cache_dir = "./replace-with-embed-cache"
+dim = 512
+max_tokens = 512
+batch_size = 16
+concurrency = 1
+timeout = 120

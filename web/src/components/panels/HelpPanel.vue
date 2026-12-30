@@ -1,0 +1,2 @@
+<script setup lang="ts">import{onBeforeUnmount,onMounted,ref}from'vue';import type{PanelTab}from'../../domain/panels';import{registerNativeView}from'../../nativeViews';const props=defineProps<{tab:PanelTab}>();const slot=ref<HTMLElement|null>(null);let dispose=()=>{};onMounted(()=>{if(slot.value)dispose=registerNativeView(props.tab.id,slot.value,()=>true)});onBeforeUnmount(()=>dispose())</script>
+<template><section ref="slot" class="panel-content native-help-slot"><span>正在载入内部帮助视图…</span></section></template>

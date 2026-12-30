@@ -1,0 +1,15 @@
+# UTF-8。按所在地域填写业务空间和对应凭据，按物理页识别。
+schema_version = 3
+id = "ocr-qwen"
+name = "百炼文字识别"
+type = "ocr"
+provider = "阿里云百炼"
+protocol = "dashscope-ocr"
+model = "qwen3.5-ocr"
+region = "cn-beijing"
+workspace_id = "replace-with-your-workspace-id"
+key_env = "SK_QWEN_OCR_API_KEY"
+enabled = true
+
+# 北京和新加坡也可使用 qwen-vl-ocr。默认使用系统网络。
+# bailian_direct = true

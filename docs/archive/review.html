@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GUI 阶段 0 修订 R2：全目、文献管理、库管理；保留字段高级检索、批量引用删除与合并导入进度。">
+  <title>GUI 阶段 0 设计评审 R2</title>
+  <style>
+    :root { --bg:#f5f7fa; --paper:#fff; --ink:#1f2937; --muted:#64748b; --line:#e2e8f0; --blue:#2563eb; --soft:#eff6ff; --ok:#15803d; --warn:#b45309; --danger:#b91c1c; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:90px; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.7 "Microsoft YaHei","Noto Sans SC",sans-serif; }
+    a { color:var(--blue); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { position:sticky; top:0; z-index:2; background:#fff; border-bottom:1px solid var(--line); }
+    .top { max-width:1280px; margin:auto; padding:14px 24px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+    .brand { font-size:19px; font-weight:700; margin-right:auto; }
+    .badge { display:inline-block; padding:3px 10px; border-radius:20px; background:#fff7ed; color:var(--warn); font-size:12px; white-space:nowrap; }
+    .badge.accepted { background:#f0fdf4; color:var(--ok); }
+    nav { display:flex; gap:15px; font-size:13px; flex-wrap:wrap; }
+    nav a { color:var(--muted); }
+    main { max-width:1280px; margin:auto; padding:26px 24px 60px; }
+    h1 { margin:0 0 10px; font-size:30px; line-height:1.35; }
+    h2 { margin:0 0 12px; font-size:23px; }
+    h3 { margin:0 0 9px; font-size:16px; }
+    p { margin:0 0 12px; }
+    .lead { color:var(--muted); max-width:980px; }
+    .section { margin:28px 0; padding:24px; background:var(--paper); border:1px solid var(--line); border-radius:10px; }
+    .section-title { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .eyebrow { font-size:12px; color:var(--muted); }
+    .notice { padding:12px 15px; background:var(--soft); border-left:3px solid var(--blue); border-radius:4px; }
+    .links { display:flex; gap:18px; flex-wrap:wrap; margin:14px 0 0; font-size:13px; }
+    figure { margin:18px 0 26px; }
+    figure:last-child { margin-bottom:0; }
+    img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:8px; }
+    figcaption { margin-top:8px; color:var(--muted); font-size:13px; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .box { border:1px solid var(--line); border-radius:7px; padding:18px; background:#fff; min-width:0; }
+    .box small,.muted { color:var(--muted); }
+    .nav-map { display:grid; grid-template-columns:180px minmax(0,1fr); border:1px solid var(--line); border-radius:8px; overflow:hidden; margin:15px 0; }
+    .side { background:#f1f5f9; padding:18px 12px; border-right:1px solid var(--line); }
+    .side .library { font-weight:700; margin:0 5px 22px; }
+    .side .item { padding:9px 12px; border-radius:5px; margin:4px 0; }
+    .side .item.active { background:#dbeafe; color:var(--blue); }
+    .side .settings { margin-top:25px; }
+    .map-content { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding:20px; }
+    .map-content .box { background:#f8fafc; }
+    ul { padding-left:20px; margin:7px 0; }
+    li { margin:4px 0; }
+    .mock { border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; margin:15px 0; background:#f8fafc; }
+    .mock-title { padding:9px 15px; background:#eef2f6; font-size:12px; color:var(--muted); border-bottom:1px solid var(--line); }
+    .mock-body { padding:18px; }
+    .mock-toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:13px; }
+    .control { display:inline-block; border:1px solid #cbd5e1; border-radius:5px; padding:6px 11px; background:white; font-size:13px; }
+    .control.primary { background:var(--blue); border-color:var(--blue); color:white; }
+    .control.preview-toggle { border:2px solid var(--blue); color:var(--blue); background:var(--soft); font-weight:700; }
+    .control.danger-action { border-color:#fecaca; color:var(--danger); background:#fff; }
+    .control.disabled { color:#94a3b8; background:#f1f5f9; }
+    .control.grow { flex:1; min-width:180px; color:var(--muted); }
+    .query-actions { display:flex; align-items:center; flex:1 1 480px; gap:8px; flex-wrap:wrap; min-width:0; }
+    .view-actions { display:flex; align-items:center; gap:8px; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; }
+    details { margin:12px 0; }
+    summary { color:var(--blue); }
+    .advanced { background:#fff; padding:12px; border:1px solid var(--line); border-radius:6px; }
+    .advanced summary { font-size:13px; }
+    .condition-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+    .condition-row .label { min-width:100px; font-size:13px; color:var(--muted); }
+    .catalog { min-width:1120px; }
+    .catalog .title { min-width:215px; }
+    .catalog .publisher { min-width:110px; }
+    .catalog th { white-space:nowrap; }
+    .completion { display:inline-block; white-space:nowrap; padding:2px 5px; border-radius:3px; }
+    .completion.yes { color:var(--ok); background:#f0fdf4; }
+    .completion.no { color:var(--muted); background:#f1f5f9; }
+    .job-current { margin-top:15px; }
+    .job-header { display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+    .chips { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; font-size:12px; }
+    .chip { background:#edf2f7; border-radius:4px; padding:4px 9px; }
+    .batch { padding:9px 12px; background:#dbeafe; border-radius:5px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0; }
+    .batch strong { margin-right:9px; font-size:13px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th { text-align:left; background:#eef2f6; color:#475569; }
+    th,td { padding:10px 12px; border-bottom:1px solid var(--line); }
+    tr.selected td { background:var(--soft); }
+    .table-scroll { overflow:auto; border:1px solid var(--line); border-radius:6px; }
+    .foot { padding-top:10px; color:var(--muted); font-size:12px; }
+    .welcome { max-width:660px; margin:20px auto; padding:25px; }
+    .welcome .grid { margin:20px 0; }
+    .callout { padding:10px 13px; background:#fffbeb; color:#92400e; border:1px solid #fde68a; border-radius:5px; font-size:13px; }
+    .callout.error { background:#fef2f2; color:var(--danger); border-color:#fecaca; }
+    .tabs { display:flex; gap:20px; border-bottom:1px solid var(--line); padding:0 0 10px; margin-bottom:15px; font-size:13px; }
+    .tabs .active { color:var(--blue); font-weight:700; }
+    .progress { height:7px; background:#e2e8f0; border-radius:4px; overflow:hidden; margin:8px 0; }
+    .progress>span { display:block; height:100%; background:var(--blue); }
+    .stat-line { display:flex; gap:18px; flex-wrap:wrap; color:var(--muted); font-size:13px; margin:8px 0 17px; }
+    .reader-modes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .reader-mode { border:1px solid var(--line); padding:15px; border-radius:6px; }
+    .layout { height:125px; display:flex; border:1px solid #cbd5e1; margin:13px 0; border-radius:4px; overflow:hidden; font-size:12px; }
+    .layout .doc { flex:1; display:grid; place-items:center; background:#edf2f7; }
+    .layout .read { width:43%; display:grid; place-items:center; border-left:2px solid #cbd5e1; background:#dbeafe; }
+    .layout .wide { flex:1; display:grid; place-items:center; background:#dbeafe; }
+    .flow { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin:14px 0; }
+    .node { border:1px solid #cbd5e1; border-radius:6px; padding:10px 13px; background:#f8fafc; text-align:center; font-size:13px; }
+    .node.blue { border-color:#bfdbfe; background:var(--soft); }
+    .arrow { color:var(--muted); }
+    .state-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:15px; }
+    .state { border:1px solid var(--line); border-radius:6px; padding:15px; }
+    .state p { font-size:13px; color:var(--muted); }
+    .state .action { color:var(--blue); font-size:12px; }
+    .danger { color:var(--danger); }
+    .tokens { display:flex; gap:12px; flex-wrap:wrap; margin:18px 0; }
+    .token { display:flex; gap:8px; align-items:center; font-size:12px; }
+    .swatch { width:20px; height:20px; border:1px solid var(--line); border-radius:4px; }
+    .stage-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .stage-list .number { color:var(--blue); font-size:12px; }
+    .stage-list p { font-size:13px; color:var(--muted); }
+    footer { color:var(--muted); font-size:12px; }
+    @media(max-width:1000px) { .map-content,.reader-modes,.state-grid,.stage-list { grid-template-columns:1fr; } }
+    @media(max-width:720px) { main { padding:18px 12px; } .section { padding:16px; } .grid { grid-template-columns:1fr; } .nav-map { grid-template-columns:1fr; } .side { border-right:0; border-bottom:1px solid var(--line); } h1 { font-size:25px; } }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  </style>
+</head>
+<body><div class="notice" role="note">历史设计稿：本页保留 2026-10-03 阶段 0 的设计，含已被替代的交互与计划，不作为当前规范。现行规则见 <a href="../behavior.md">行为约定</a>，验收依据见 <a href="design-qt.md">历史摘要</a>。</div>
+  <header>
+    <div class="top">
+      <span class="brand">GUI 设计评审</span>
+      <span class="badge accepted">阶段 0 · R2 已验收</span>
+      <nav aria-label="评审章节导航">
+        <a href="#architecture">导航</a><a href="#reference">示意图</a><a href="#pages">页面线框</a><a href="#states">状态流</a><a href="#acceptance">验收</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="eyebrow">设计修订 R2 · 导航命名更新，保留首轮 8 条调整 · 当前应用基线 0.5.0a3</div>
+    <h1>蓝灰表格工作台</h1>
+    <p class="lead">本页帮助确认导航、高级检索、多选、可收起阅览和各页面流程。所有记录均为合成演示；这是静态设计评审，不连接 SQLite、storage、OCR 或个人配置。</p>
+    <div class="notice">阶段 0 产品设计已于 2026-10-03 通过。本页保留当时确认的功能语义，后续修订见现行文档；技术路线为 Vue＋Electron＋Python sidecar，见 <a href="electron-web1.md">Electron 0E</a>及 <a href="electron-web1.md">Electron 1E</a>。</div>
+    <div class="links"><a href="../behavior.md">详细设计规格</a><a href="design-qt.md">阶段开发安排</a><a href="design-qt.md">18 项人工验收清单</a><a href="design-qt.md">本轮命名修订</a><a href="design-qt.md">首轮意见留档</a></div>
+
+    <section class="section" id="architecture">
+      <h2>01 · 导航按工作流合并</h2>
+      <p>主导航为“全目、文献管理、库管理”。检索和阅读围绕“全目”展开；“文献管理”保留添加资料与当前进度合并、历史记录独立的流程。日常偏好在底部“设置”。本轮仅更名，不改变页面职责。</p>
+      <div class="nav-map">
+        <div class="side"><div class="library">近代史研究库 ▾<br><small class="muted">新建 / 打开 / 最近记录</small></div><div class="item active">全目</div><div class="item">文献管理</div><div class="item">库管理</div><div class="item settings">设置</div></div>
+        <div class="map-content">
+          <div class="box"><h3>全目</h3><ul><li>文献全目与全文检索</li><li>字段高级检索与年代条件</li><li>勾选与范围、预览与阅览</li><li>校对、编目、引用与删除</li></ul></div>
+          <div class="box"><h3>文献管理</h3><ul><li>添加资料、归并与预检</li><li>同页查看进度与停止</li><li>独立历史记录</li><li>失败详情与重试</li></ul></div>
+          <div class="box"><h3>库管理</h3><ul><li>库信息与完整性检查</li><li>创建备份</li><li>验证快照</li><li>恢复与结果报告</li></ul></div>
+        </div>
+      </div>
+      <p class="muted">集合、保存检索、批量元数据及 AI 属于未来扩展，本轮不显示无效的占位入口。</p>
+    </section>
+
+    <section class="section" id="reference">
+      <div class="section-title"><h2>02 · 产品设计草图留档</h2><span class="eyebrow">功能语义保留；当前视觉基线见 Web 0</span></div>
+      <div class="notice">请查看下方<a href="#workbench">全目工作台</a>、<a href="#import">文献管理</a>及<a href="#management">库管理</a>线框。前期生成图仍含旧设计，仅折叠留档，不作为当前规范。</div>
+      <details><summary>查看前期生成草图（旧版，仅留档）</summary>
+      <figure><a href="../gui/assets/workbench-preview-open.png"><img src="../gui/assets/workbench-preview-open.png" alt="高级检索展开、勾选两部文献、右侧 OCR 预览展开的蓝灰工作台"></a><figcaption>图 A · 高级检索 + 条件摘要 + 两部勾选 + 当前文献预览。勾选集合和当前阅览对象不相同。</figcaption></figure>
+      <figure><a href="../gui/assets/workbench-preview-closed.png"><img src="../gui/assets/workbench-preview-closed.png" alt="右侧预览收起，条件和勾选保持，文献表格获得全部宽度"></a><figcaption>图 B · 预览收起。表格获得全部宽度，已应用条件、检索范围和勾选保持；“显示预览”可恢复。</figcaption></figure>
+      </details>
+      <div class="tokens">
+        <span class="token"><span class="swatch" style="background:#f5f7fa"></span>背景 #F5F7FA</span><span class="token"><span class="swatch" style="background:#fff"></span>内容 #FFFFFF</span><span class="token"><span class="swatch" style="background:#1f2937"></span>文字 #1F2937</span><span class="token"><span class="swatch" style="background:#2563eb"></span>操作 #2563EB</span><span class="token"><span class="swatch" style="background:#eff6ff"></span>选中 #EFF6FF</span>
+      </div>
+    </section>
+
+    <section class="section" id="pages">
+      <h2>03 · 页面线框与职责</h2>
+      <p class="muted">下列控件是线框标识，不执行实际业务。用于确认入口、信息和失败后的下一步。</p>
+
+      <div class="mock">
+        <div class="mock-title">欢迎页 · 没有有效库时首先展示</div>
+        <div class="mock-body welcome">
+          <h3>开始整理你的史料</h3><p class="muted">创建一个新资料库，或打开已有资料库。</p>
+          <div class="grid"><div class="box"><h3>新建资料库</h3><p class="muted">选择保存位置，明确执行初始化。</p><span class="control primary">新建库…</span></div><div class="box"><h3>打开资料库</h3><p class="muted">检查已有数据库，不自动创建空文件。</p><span class="control">打开库…</span></div></div>
+          <h3>最近使用</h3><div class="box">演示研究库 <span class="muted">· 可打开</span><br>演示库 B <span class="muted">· 路径已失效，可移除记录</span></div>
+          <p class="foot">未初始化 / 损坏 / 待升级各有说明；选择打开与选择创建是不同动作。</p>
+        </div>
+      </div>
+
+      <div class="mock" id="workbench">
+        <div class="mock-title">全目页 · 表格、条件摘要和批量栏都属于同一上下文</div>
+        <div class="mock-body">
+          <div class="mock-toolbar">
+            <div class="query-actions"><span class="control grow">输入全文检索词…</span><span class="control">任一词 ▾</span><span class="control primary">检索</span><span class="control">高级检索（2）</span></div>
+            <div class="view-actions"><span class="control">列设置</span><span class="control preview-toggle">显示预览 ▸</span></div>
+          </div>
+          <details class="advanced" open><summary>高级检索 · 文献字段与页面年代（下列为静态条件示意）</summary>
+            <div class="condition-row"><span class="label">文献字段</span><span class="control">题名 ▾</span><span class="control">包含 ▾</span><span class="control grow">演示</span><span class="control">添加条件</span></div>
+            <div class="condition-row"><span class="label">出版年区间</span><span class="control">1930</span><span>至</span><span class="control">1938</span><span class="muted">字段条件之间为 AND</span></div>
+            <p class="foot">支持题名、责任者、出版社、出版地、馆藏、档号、ISBN、类型、标签与年代。关键词 OR / AND / NEAR 与字段逻辑分开。</p>
+            <div class="condition-row"><span class="control primary">应用条件</span><span class="control">清空高级条件</span><span class="muted">收起此面板不会取消已应用条件。</span></div>
+          </details>
+          <div class="chips"><span class="chip">范围：全部文献</span><span class="chip">题名包含演示 ×</span><span class="chip">出版年 1930–1938 ×</span></div>
+          <div class="batch"><strong>已选 2 部，本页 2 部</strong><span class="control">在所选中检索</span><span class="control">导出正文</span><span class="control">引用（导出引用信息）</span><span class="control">编辑标签</span><span class="control danger-action">删除</span><span class="control">更多 ▾</span><span class="control">清空选择</span></div>
+          <div class="table-scroll"><table class="catalog" aria-label="合成文献表格，OCR 与向量化独立标示是否完成"><thead><tr><th>☒ 本页</th><th class="title">题名</th><th>责任者</th><th class="publisher">出版社</th><th>出版地</th><th>类型</th><th>出版年</th><th>页数</th><th>OCR</th><th>向量化</th><th>标签</th></tr></thead><tbody>
+            <tr class="selected"><td>☑</td><td>铁路资料汇编（演示）</td><td>演示编者</td><td>演示资料社</td><td>上海</td><td>汇编</td><td>1931</td><td>120</td><td><span class="completion yes" title="120/120 页已完成">已完成</span></td><td><span class="completion no" title="当前模型 96/120 页已完成">未完成</span></td><td>铁路</td></tr>
+            <tr><td>☐</td><td>地方社会调查（演示）</td><td>演示作者</td><td>演示研究社</td><td>南京</td><td>调查</td><td>1935</td><td>86</td><td><span class="completion no" title="80/86 页已完成，详情见导入任务">未完成</span></td><td><span class="completion no" title="需先完成剩余页 OCR">未完成</span></td><td>社会</td></tr>
+            <tr class="selected"><td>☑</td><td>报刊剪辑（演示）</td><td>—</td><td>演示报刊社</td><td>北平</td><td>报刊</td><td>1937</td><td>42</td><td><span class="completion yes" title="42/42 页已完成">已完成</span></td><td><span class="completion yes" title="当前模型 42/42 页已完成">已完成</span></td><td>报刊</td></tr>
+          </tbody></table></div>
+          <div class="foot">当前行 ≠ 勾选集合 ≠ 检索范围。表头仅选当前页；全结果选择需要明确动作。OCR 与向量化只表示完成与否，不表示校对质量；详细页数放在提示中。</div>
+          <div class="callout" style="margin-top:12px">删除前列明所勾选文献及页/文件影响，默认保留原件；彻底删除需要额外确认。引用可复制或导出引用信息，与正文导出分开。</div>
+        </div>
+      </div>
+
+      <div class="reader-modes">
+        <div class="reader-mode"><h3>收起</h3><div class="layout"><div class="doc">表格占满内容区</div></div><p class="muted">单击行只改变当前行；不会自动弹回预览。</p><span class="control">显示预览</span></div>
+        <div class="reader-mode"><h3>侧边预览</h3><div class="layout"><div class="doc">文献表格</div><div class="read">当前页</div></div><p class="muted">分栏可拖动；切换行更新预览而不改变勾选。</p><span class="control">收起</span> <span class="control">展开阅览</span></div>
+        <div class="reader-mode"><h3>展开阅览</h3><div class="layout"><div class="wide">原件 / OCR / 对照<br>宽阅览工作区</div></div><p class="muted">返回时恢复查询、滚动、勾选及工作台开合态。</p><span class="control">返回全目</span></div>
+      </div>
+
+      <div class="mock" id="import">
+        <div class="mock-title">文献管理 · 添加资料与当前进度合并，历史记录独立</div>
+        <div class="mock-body">
+          <div class="tabs"><span class="active">添加资料与进度</span><span>历史记录</span></div>
+          <p class="foot">当前示例为运行中：本批资料与选项锁定。待开始时可选择资料、刷新预检并确认开始。</p>
+          <div class="mock-toolbar"><span class="control disabled">选择文件…</span><span class="control disabled">选择目录…</span><span class="control disabled">刷新预检</span></div>
+          <div class="grid"><div class="box"><h3>归并与预检</h3><p>演示 PDF → 一部文献<br>演示图片目录 → 合并为一部<br>演示文本 → 一部文献</p><p class="muted">显示重复、不支持、空间和模型状态；执行前可改标题/归并。</p></div><div class="box"><h3>导入选项</h3><p>CPU · 串行（默认）</p><span class="control disabled">高级选项 ▾</span><p class="foot">用户源文件复制入库，保持不变；缺少模型时文本入库仍可用。</p></div></div>
+          <p class="foot">下方为开始后的运行态：本批清单和选项锁定，不跳转其他页签，不重复启动任务。</p>
+          <div class="mock-toolbar" style="margin-top:14px"><span class="control disabled">本批已开始导入</span></div>
+          <div class="box job-current"><div class="job-header"><h3>当前进度 · 演示任务运行中</h3><span class="control">停止导入</span></div><div class="progress"><span style="width:40%"></span></div><p>正在识别当前文献 · 已处理 24 / 60 页</p><div class="stat-line"><span>文件成功 / 失败：1 / 0</span><span>页成功 / 失败：24 / 0</span></div><p class="muted">停止后保留完成页，其余页可续传；离开页面不取消任务，返回仍显示当前进度。终态摘要保留到“开始下一批”，历史记录提供详情和重试。</p></div>
+        </div>
+      </div>
+
+      <div class="mock" id="management">
+        <div class="mock-title">库管理 · 全库维护与恢复</div>
+        <div class="mock-body">
+          <div class="tabs"><span class="active">概览</span><span>完整性检查</span><span>备份与恢复</span></div>
+          <div class="stat-line"><span>当前库：演示资料库</span><span>文献 / 页 / 文件数量</span><span>schema 版本</span><span>最近完整备份</span></div>
+          <div class="grid"><div class="box"><h3>库完整性检查</h3><p>检查资料能否可靠读取、检索和恢复，不评价内容质量或 OCR 准确率。</p><ul><li>数据库记录及文献/页/文件关联</li><li>全文检索索引与页记录是否一致</li><li>原件缺失或未登记文件</li><li>向量数据异常、未结束任务与重复输入</li><li>最近备份是否存在并通过校验</li></ul><span class="control">开始检查（只读）</span><p class="foot">只报告问题，不自动修复、清理或删除。没有向量不等于损坏；未登记原件不等于应删除。</p></div><div class="box"><h3>备份与恢复</h3><p>选择快照 → 验证 → 自动预备份 → 恢复。</p><span class="control">创建备份</span> <span class="control">选择快照</span><p class="foot">验证失败不覆盖当前库，恢复失败报告回滚状态。</p></div></div>
+          <div class="callout" style="margin-top:14px">快照保存脱敏配置，密钥不进入普通备份。恢复时保留目标库已有密钥。</div>
+        </div>
+      </div>
+
+      <div class="mock">
+        <div class="mock-title">设置 · 本轮可用能力，不包含无效的未来入口</div>
+        <div class="mock-body grid">
+          <div class="box"><h3>界面与阅读</h3><p>正文大小、字体、表格列、分栏宽度与开合偏好。</p><span class="control">正文 18px</span> <span class="control">默认预览收起</span><p class="foot">不把内部代码路径和 milestone 名称作为普通操作说明。</p></div>
+          <div class="box"><h3>缓存与模型 / 引用格式</h3><p>用户可写缓存目录、OCR 模型状态、离线导入；引用模板在阶段 4 接入。</p><span class="control">查看模型状态</span> <span class="control">导入缓存…</span><p class="foot">配置损坏保留原文；不以空表单覆盖，普通提示不显示 API key。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="states">
+      <h2>04 · 状态与错误处理</h2>
+      <h3>查询状态</h3>
+      <div class="flow"><div class="node">编辑草稿</div><span class="arrow">→</span><div class="node blue">检索 / 应用条件<br>验证输入</div><span class="arrow">→</span><div class="node">后台查询</div><span class="arrow">→</span><div class="node blue">成功：替换结果<br>更新摘要、清空旧勾选</div></div>
+      <p class="muted">校验或查询失败时保留原结果。收起高级面板只改变显示；清空条件不清除关键词和范围。</p>
+      <h3>写任务</h3>
+      <div class="flow"><div class="node">确认操作</div><span class="arrow">→</span><div class="node blue">占用当前库<br>禁止切库和冲突写入</div><span class="arrow">→</span><div class="node">后台执行</div><span class="arrow">→</span><div class="node blue">报告终态<br>释放占用、刷新数据</div></div>
+      <div class="state-grid">
+        <div class="state"><h3>空库</h3><p>还没有文献。先添加你的第一份资料。</p><span class="action">添加资料…</span></div>
+        <div class="state"><h3>无结果</h3><p>当前关键词、范围和高级条件没有交集。</p><span class="action">移除条件 / 取消圈定</span></div>
+        <div class="state"><h3>正在加载</h3><p>显示当前动作；控件保持响应，不以冻结表示工作中。</p><span class="action">取消可取消的任务</span></div>
+        <div class="state"><h3>部分完成</h3><p>明确展示文件失败与页失败，不能称为全部完成。</p><span class="action">失败详情 / 重试</span></div>
+        <div class="state"><h3>未保存修改</h3><p>离开当前页、文献或库之前处理编辑内容。</p><span class="action">保存 / 放弃 / 取消</span></div>
+        <div class="state"><h3 class="danger">快照验证失败</h3><p>解释失败原因，当前库未被覆盖。</p><span class="action">选择其他快照</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="acceptance">
+      <h2>05 · 逐阶段验收</h2>
+      <div class="stage-list">
+        <div class="box"><div class="number">阶段 0 · 已验收</div><h3>设计规格</h3><p>导航、视觉、页面和状态规则于 2026-10-03 通过用户确认。</p><span class="badge accepted">已通过</span></div>
+        <div class="box"><div class="number">Web 0 · 已验收</div><h3>技术与视觉基线</h3><p>WebView2、桥接、托盘、单实例与现代视觉。</p><span class="badge accepted">已通过</span></div>
+        <div class="box"><div class="number">Web 1 · 历史 R3</div><h3>pywebview 合成交互样机</h3><p>已由 Electron 路线取代。</p></div>
+        <div class="box"><div class="number">Electron 0E/1E · 当前交付</div><h3>安全宿主与通用多面板</h3><p>Electron、sidecar、递归 PanelHost 与原生内部视图。</p><span class="badge">待验收</span></div>
+        <div class="box"><div class="number">Web 2</div><h3>建库与文献管理</h3><p>首次使用、归并预检、OCR 及后台任务。</p></div>
+        <div class="box"><div class="number">Web 3</div><h3>真实检索与阅览</h3><p>后端分页、命中页、来源映射和 PDF 阅览。</p></div>
+        <div class="box"><div class="number">Web 4–5</div><h3>整理、维护与整体验收</h3><p>编辑、批量操作、完整性检查、备份与恢复。</p></div>
+      </div>
+      <div class="notice" style="margin-top:18px">每阶段交付可运行/可审阅成果、截图、测试与限制，并保存 Git 检查点。用户确认通过后才进入下一阶段。</div>
+      <div class="links"><a href="design-qt.md">填写阶段 0 验收清单</a><a href="../behavior.md">查阅精确交互规则</a><a href="design-qt.md">查阅后续验收场景</a></div>
+    </section>
+    <footer>已验收的产品设计材料 · pywebview R3 已归档 · Electron 0E/1E 待分阶段验收</footer>
+  </main>
+</body>
+</html>
+

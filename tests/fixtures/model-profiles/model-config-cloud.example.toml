@@ -1,0 +1,41 @@
+# schema2 历史兼容测试夹具；现行用户示例见 examples/model-services/。
+# 云端 OpenAI 兼容协议。GUI 中可直接输入 API Key；后台加密保存。
+# 手工 TOML 使用 key_env 或 GUI 生成的 key_ref，不写明文 api_key。
+schema_version = 2
+id = "my-cloud-models"
+name = "云端兼容模型"
+vectorize = false
+
+[ocr]
+deployment = "cloud"
+adapter = "openai-compatible"
+provider = "我的 OCR 服务商"
+model = "replace-with-your-vision-model"
+base_url = "https://example.invalid/v1"
+key_env = "SK_MODEL_VISION_API_KEY"
+timeout = 120
+retries = 0
+concurrency = 1
+# 高级设置：PDF 在本机逐页渲染，向云端发送页图片。
+render_dpi = 300
+
+[ocr.options]
+temperature = 0
+max_tokens = 4096
+
+[embedding]
+deployment = "cloud"
+adapter = "openai-compatible"
+provider = "我的向量服务商"
+model = "replace-with-your-embedding-model"
+base_url = "https://example.invalid/v1"
+key_env = "SK_MODEL_EMBED_API_KEY"
+dim = 1024 # 必须改为该模型实际返回的维数；此字段不压缩向量。
+# 以下均对应 GUI 的高级设置。
+max_tokens = 512
+batch_size = 16
+concurrency = 1
+timeout = 120
+retries = 0
+query_prefix = ""
+document_prefix = ""

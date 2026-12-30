@@ -1,0 +1,15 @@
+{
+  "manifest_version": 2,
+  "name": "水渠桥接（Redstart Bridge）",
+  "version": "0.1.2",
+  "description": "连接水渠与 Zotero，支持书目关联和 Word 引文预填（原型）。",
+  "author": "shiliao-kb",
+  "applications": {
+    "zotero": {
+      "id": "shiliao-bridge@shiliao-kb.local",
+      "update_url": "https://shiliao-kb.invalid/zotero-bridge/updates.json",
+      "strict_min_version": "7.0",
+      "strict_max_version": "10.*"
+    }
+  }
+}

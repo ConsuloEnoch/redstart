@@ -1,0 +1,50 @@
+/* Adapted from PDF.js 6.4 textLayer (Copyright Mozilla Foundation,
+ * Apache-2.0, https://github.com/mozilla/pdf.js). Only the display-layer
+ * selectors are needed; the full viewer CSS also changes application sidebars.
+ * Distributed licence: notices/pdfjs-dist/LICENSE.
+ */
+.reader-pdf-kernel .textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  color-scheme: only light;
+  text-align: initial;
+  opacity: 1;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 0;
+  --min-font-size: 1;
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+}
+.reader-pdf-kernel .textLayer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+  user-select: text;
+}
+.reader-pdf-kernel .textLayer > :not(.markedContent),
+.reader-pdf-kernel .textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.reader-pdf-kernel .textLayer .markedContent { display: contents; }
+.reader-pdf-kernel .textLayer span[role="img"] { user-select: none; cursor: default; }
+.reader-pdf-kernel .textLayer ::selection { background: var(--accent); color: transparent; }
+.reader-pdf-kernel .textLayer br::selection { background: transparent; }
+.reader-pdf-kernel .textLayer.selectionRendering ::selection { background: transparent; color: transparent; }
+.reader-pdf-kernel .textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; }
+.reader-pdf-kernel .textLayer.selecting .endOfContent { top: 0; }

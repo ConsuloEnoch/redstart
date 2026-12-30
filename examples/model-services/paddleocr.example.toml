@@ -1,0 +1,16 @@
+# UTF-8；一份文件只登记一个 OCR 服务。密钥值不写进 TOML。
+schema_version = 3
+id = "ocr-paddle-vl"
+name = "PaddleOCR 文档解析"
+type = "ocr"
+provider = "百度 AI Studio"
+protocol = "paddleocr-api"
+model = "PaddleOCR-VL-1.6"
+# 也可使用 PP-StructureV3；接口协议仍为 paddleocr-api。
+base_url = "https://paddleocr.aistudio-app.com"
+key_env = "SK_PADDLEOCR_API_KEY"
+enabled = true
+
+# 页码、OCR 模式、表格/公式开关和调用分片属于入库业务配置。
+# VL-1.6 不提供独立表格/公式开关，程序使用服务内置行为；
+# PP-StructureV3 支持这两个业务开关。

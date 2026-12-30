@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "redstart": {
+      "command": "python",
+      "args": ["-E", "-X", "utf8", "-m", "src.codex_plugin", "serve"],
+      "startup_timeout_sec": 30,
+      "tool_timeout_sec": 1800
+    }
+  }
+}

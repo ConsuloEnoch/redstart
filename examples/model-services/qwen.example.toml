@@ -1,0 +1,19 @@
+# UTF-8；向量维度在业务文件中选择，不属于服务连接信息。
+schema_version = 3
+id = "embedding-qwen"
+name = "Qwen 文本向量"
+type = "embedding"
+provider = "阿里云百炼"
+protocol = "dashscope"
+model = "text-embedding-v4"
+region = "cn-beijing"
+# 必须换成账户实际 Workspace ID。程序据此生成原生 API 地址。
+workspace_id = "replace-with-your-workspace-id"
+key_env = "SK_QWEN_API_KEY"
+enabled = true
+
+# 有明确服务地址时可改用 base_url；显式地址优先于自动生成地址：
+# base_url = "https://实际工作空间.cn-beijing.maas.aliyuncs.com/api/v1"
+# 当前北京地域还支持 qwen3.7-text-embedding、qwen3.7-text-embedding-flash。
+# 新加坡 region = "ap-southeast-1" 支持第一种和 text-embedding-v4，
+# 不包括 flash。地址与 Key / Workspace / Region 必须属于同一服务环境。

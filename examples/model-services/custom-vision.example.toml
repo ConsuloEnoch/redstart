@@ -1,0 +1,15 @@
+# UTF-8；仅适用于支持图片输入的 OpenAI Chat Completions 兼容服务。
+schema_version = 3
+id = "ocr-custom-vision"
+name = "自定义图片 OCR"
+type = "ocr"
+provider = "OpenAI"
+protocol = "openai-compatible"
+# 用服务真实模型 ID 和 API 根地址替换以下占位符。
+model = "replace-with-your-vision-model"
+base_url = "https://replace-with-your-api.example/v1"
+key_env = "SK_CUSTOM_VISION_API_KEY"
+enabled = true
+
+# 自定义视觉协议逐页发送图片；调用分片应使用 auto，或自定义 1 页。
+# 厂商专有文档 API 地址应使用对应接口协议；只改 provider 品牌名不会切换协议。

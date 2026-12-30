@@ -1,0 +1,16 @@
+# Exact first Windows release baseline. Install only with CPython 3.11 x64.
+jieba==0.42.1
+opencc-python-reimplemented==0.1.7
+pymupdf==1.28.2
+requests==2.34.2
+numpy==2.3.5
+rich==15.0.0
+tomlkit==0.13.3
+openpyxl==3.1.5
+et-xmlfile==2.0.0
+defusedxml==0.7.1
+PyYAML==6.0.2
+pyside6-essentials==6.11.2
+fastembed==0.4.2
+onnxruntime==1.19.2
+

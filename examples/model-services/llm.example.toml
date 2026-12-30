@@ -1,0 +1,12 @@
+# One globally shared LLM service; this does not select a business model.
+schema_version = 3
+id = "llm-compatible"
+name = "my-chat-model"
+type = "llm"
+provider = "custom"
+protocol = "openai-compatible"
+model = "my-chat-model"
+base_url = "https://api.example.com/v1"
+enabled = true
+# Environment variable NAME only. Or enter a key in the GUI for encrypted storage.
+key_env = "SK_LLM_SERVICE_API_KEY"
