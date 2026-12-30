@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useWindowSize } from '@vueuse/core'
 import { toast } from 'vue-sonner'
 import AppSidebar from './components/AppSidebar.vue'
 import DesktopMenubar from './components/DesktopMenubar.vue'
+import { resizeWithKeys, useHorizontalResize } from './components/useHorizontalResize'
 import CatalogueView from './views/CatalogueView.vue'
 import LibraryView from './views/LibraryView.vue'
 import PanelDock from './components/panels/PanelDock.vue'
@@ -137,7 +138,7 @@ function documentUpdate(next: TaskSnapshot) {
       .filter(Boolean).join('，')
     const show = failedDocs ? toast.warning : toast.success
     show(text, { id: 'document-updates', action: {
-      label: '查看任务', onClick: () => { management.page = 'import'; store.activeNav = 'documents' },
+      label: '查看任务', onClick: () => { navigateMain(); management.page = 'import'; store.activeNav = 'documents' },
     } })
     noticeTimer = completedDocs = failedDocs = 0
   }, 800)
@@ -313,29 +314,52 @@ const persistentDock = computed(() => Boolean(window.shiliao?.reader))
 const workspaceReady = computed(() => library.ready || library.demo)
 const dockVisible = computed(() => workspaceReady.value && panels.dockOpen)
 const dockExpanded = computed(() => dockVisible.value && panels.dockExpanded)
-// When a wide reading rail is requested, free the navigation labels before
-// constraining the rail. Never write a responsive collapse into preferences.
+// CSS pixels after application zoom. The two thresholds correspond to the
+// navigation + minimum main content + divider + minimum reading pane in styles.css.
 const { width: viewportWidth } = useWindowSize()
+const startupHelpOpen = ref(false)
+const panelActive = computed(() => dockVisible.value || startupHelpOpen.value)
+const compactLimit = 192 + 240 + 6 + 320
+const singleLimit = 64 + 208 + 6 + 320
+const panelOnly = computed(() => panelActive.value && viewportWidth.value < singleLimit)
+const splitVisible = computed(() => dockVisible.value && !dockExpanded.value && !panelOnly.value)
 const defaultDockWidth = emptyLayout().dockWidth
 const keepNavigationOpen = ref(false)
 const compactForReader = computed(() => {
-  if (!dockVisible.value || dockExpanded.value || panels.dockWidth <= defaultDockWidth) return false
+  if (viewportWidth.value < singleLimit) return true
+  if (!panelActive.value) return false
+  if (viewportWidth.value < compactLimit) return true
+  if (!splitVisible.value || panels.dockWidth === defaultDockWidth) return false
   const navigationWidth = viewportWidth.value <= 1100 ? 192 : 224
   return viewportWidth.value - panels.dockWidth - navigationWidth - 6 < 240
 })
 const sidebarCollapsed = computed(() =>
-  Boolean(store.preferences.sidebarCollapsed) || (compactForReader.value && !keepNavigationOpen.value),
+  Boolean(store.preferences.sidebarCollapsed) ||
+    (compactForReader.value && (!keepNavigationOpen.value || (panelActive.value && viewportWidth.value < compactLimit))),
 )
 watch(compactForReader, compact => {
   if (!compact) keepNavigationOpen.value = false
 })
+function returnToMain(restoreFocus = false) {
+  if (startupHelpOpen.value) startupHelpOpen.value = false
+  else if (dockVisible.value) panels.toggleDock()
+  if (restoreFocus) void nextTick(() => {
+    const action = mainArea.value?.querySelector<HTMLElement>('.preview-toggle')
+    if (action?.getClientRects().length) action.focus()
+    else document.querySelector<HTMLElement>('#main-sidebar [aria-current="page"]')?.focus()
+  })
+}
+function navigateMain() {
+  if (panelOnly.value) returnToMain()
+  else if (dockExpanded.value) panels.toggleExpanded()
+}
 function toggleSidebar() {
   const expand = sidebarCollapsed.value
+  if (expand && panelActive.value && viewportWidth.value < compactLimit) returnToMain()
   keepNavigationOpen.value = expand && compactForReader.value
   store.preferences.sidebarCollapsed = !expand
 }
 
-const startupHelpOpen = ref(false)
 const startupHelpTab: PanelTab = {
   id: 'startup-help',
   kind: 'help',
@@ -357,31 +381,32 @@ provide(hostPanelContext, {
   error: taskError,
   action: taskAction,
 })
-function resizeDock(event: MouseEvent) {
-  event.preventDefault()
-  const start = event.clientX
-  const rail = (event.currentTarget as HTMLElement).nextElementSibling
-  const width = rail?.getBoundingClientRect().width || panels.dockWidth
-  const move = (next: MouseEvent) => {
-    keepNavigationOpen.value = false
-    panels.resizeDock(width + start - next.clientX)
-  }
-  const stop = () => {
-    window.removeEventListener('mousemove', move)
-    window.removeEventListener('mouseup', stop)
-  }
-  window.addEventListener('mousemove', move)
-  window.addEventListener('mouseup', stop, { once: true })
+const divider = useHorizontalResize()
+const dockMaximum = computed(() => Math.max(320, Math.min(1000, viewportWidth.value - 64 - 208 - 6)))
+const renderedDockWidth = computed(() => {
+  const rail = viewportWidth.value <= 1100 ? 192 : 224
+  const available = viewportWidth.value - (sidebarCollapsed.value ? 64 + 208 : rail + 240) - 6
+  return Math.max(320, Math.min(panels.dockWidth, available))
+})
+function setDockWidth(width: number) {
+  keepNavigationOpen.value = false
+  panels.resizeDock(Math.min(dockMaximum.value, width))
 }
+function resizeDock(event: PointerEvent) {
+  const width = renderedDockWidth.value
+  divider.start(event, delta => setDockWidth(width - delta))
+}
+watch(splitVisible, visible => { if (!visible) divider.cancel() })
 </script>
 
 <template>
-  <DesktopMenubar v-if="hasDesktopMenu" :collapsed="sidebarCollapsed" @toggle="toggleSidebar" @help="openTechnical" />
+  <DesktopMenubar v-if="hasDesktopMenu" :collapsed="sidebarCollapsed" @toggle="toggleSidebar" @help="openTechnical" @navigate="navigateMain" />
   <div
     class="app-shell"
     :class="{
-      'panel-open': (dockVisible && !dockExpanded) || startupHelpOpen,
-      'panel-expanded': dockExpanded,
+      'panel-open': splitVisible || (startupHelpOpen && !panelOnly),
+      'panel-expanded': dockExpanded && !panelOnly,
+      'panel-only': panelOnly,
       'sidebar-collapsed': sidebarCollapsed,
     }"
     :style="dockVisible || startupHelpOpen ? { '--dock-width': `${panels.dockWidth}px` } : {}"
@@ -393,10 +418,10 @@ function resizeDock(event: MouseEvent) {
       :host="host"
       :collapsed="sidebarCollapsed"
       @toggle="toggleSidebar"
-      @navigate="store.activeNav = $event"
+      @navigate="navigateMain(); store.activeNav = $event"
       @technical="openTechnical"
     />
-    <main ref="mainArea" v-show="!dockExpanded" class="main-area">
+    <main ref="mainArea" v-show="!dockExpanded && !panelOnly" class="main-area">
       <p
         v-if="library.error && !library.createParent && !library.pendingSwitch &&
           (store.activeNav === 'settings' || (workspaceReady && store.activeNav !== 'library'))"
@@ -433,19 +458,33 @@ function resizeDock(event: MouseEvent) {
       />
     </main>
     <div
-      v-if="dockVisible && !dockExpanded"
+      v-if="splitVisible"
       class="app-panel-splitter"
-      @mousedown="resizeDock"
+      role="separator"
+      tabindex="0"
+      aria-label="调整阅览工作区宽度"
+      aria-controls="reader-dock"
+      aria-orientation="vertical"
+      :aria-valuemin="320"
+      :aria-valuemax="dockMaximum"
+      :aria-valuenow="renderedDockWidth"
+      :aria-valuetext="renderedDockWidth + ' 像素'"
+      @pointerdown="resizeDock"
+      @keydown="resizeWithKeys($event, renderedDockWidth, 320, dockMaximum, -1, setDockWidth)"
     ></div>
     <PanelDock
       v-if="persistentDock || dockVisible"
       v-show="dockVisible"
+      id="reader-dock"
       :visible="dockVisible"
+      :single="panelOnly"
+      :return-label="store.activeNav === 'catalogue' ? '返回全目' : '返回主区'"
+      @return="returnToMain(true)"
     />
     <aside v-if="startupHelpOpen" class="panel-dock startup-help import-modern" aria-label="内部帮助">
       <header>
         <strong>内部帮助</strong>
-        <Button variant="outline" size="sm" @click="startupHelpOpen = false">关闭帮助</Button>
+        <Button variant="outline" size="sm" @click="returnToMain(true)">关闭帮助</Button>
       </header>
       <HelpPanel :tab="startupHelpTab" />
     </aside>

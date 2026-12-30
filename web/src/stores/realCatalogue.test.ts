@@ -34,6 +34,117 @@ it('a later invalid grouped query keeps applied results and checks despite an ol
   expect(window.shiliao!.catalogue.query).toHaveBeenCalledTimes(calls)
 })
 
+function delayResponse<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (reason: Error) => void
+  const promise = new Promise<T>((done, fail) => { resolve = done; reject = fail })
+  return { promise, resolve, reject }
+}
+
+it.each(['clear', 'row', 'header'])('lets a later %s action supersede select-all before its next batch', async action => {
+  const store = useWorkbenchStore()
+  store.enterContext(true, 'g', 'D:/synthetic')
+  const ids = Array.from({ length: 120 }, (_, i) => i + 1)
+  vi.mocked(window.shiliao!.catalogue.query).mockResolvedValueOnce({ ...response(), ids, total: ids.length })
+  await store.refreshReal()
+  const records = vi.mocked(window.shiliao!.catalogue.records)
+  const deferred = delayResponse<Awaited<ReturnType<typeof records>>>()
+  records.mockReturnValueOnce(deferred.promise)
+  store.toggleChecked(1, 0)
+  const pending = store.selectAllResults()
+  if (action === 'clear') store.clearSelection()
+  if (action === 'row') store.toggleChecked(3, 2)
+  if (action === 'header') store.togglePage()
+  const expected = [...store.checkedIds]
+  deferred.resolve({ generation: 'g', rows })
+  await pending
+  expect(records).toHaveBeenCalledTimes(1)
+  expect([...store.checkedIds]).toEqual(expected)
+  expect(store.batchTargets.map(doc => doc.id)).toEqual(expected)
+  expect(store.selectionLoading).toBe(false)
+})
+
+it('ignores a superseded all-results error while the replacement is still loading', async () => {
+  const store = useWorkbenchStore()
+  store.enterContext(true, 'g', 'D:/synthetic')
+  await store.refreshReal()
+  const records = vi.mocked(window.shiliao!.catalogue.records)
+  const first = delayResponse<Awaited<ReturnType<typeof records>>>()
+  const second = delayResponse<Awaited<ReturnType<typeof records>>>()
+  records.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
+  const previous = store.selectAllResults()
+  store.toggleChecked(1)
+  const latest = store.selectAllResults()
+  first.reject(new Error('过期请求'))
+  await previous
+  expect(store.validationError).toBe('')
+  expect(store.selectionLoading).toBe(true)
+  second.resolve({ generation: 'g', rows })
+  await latest
+  expect(store.selectedCount).toBe(55)
+  expect(store.selectionLoading).toBe(false)
+})
+
+it('does not fill missing all-results records from the previously loaded cache', async () => {
+  const store = useWorkbenchStore()
+  store.enterContext(true, 'g', 'D:/synthetic')
+  await store.refreshReal()
+  store.toggleChecked(5)
+  vi.mocked(window.shiliao!.catalogue.records).mockResolvedValueOnce({ generation: 'g', rows: rows.slice(1) })
+  await store.selectAllResults()
+  expect([...store.checkedIds]).toEqual([5])
+  expect(store.validationError).toContain('刷新')
+})
+
+it('publishes page size with the new rows only after a successful first page', async () => {
+  const store = useWorkbenchStore()
+  store.enterContext(true, 'g', 'D:/synthetic')
+  await store.refreshReal()
+  store.setPage(1)
+  await flushPromises()
+  store.toggleChecked(55)
+  store.draft.keyword = '未提交'
+  const pending = delayResponse<CatalogueResponse>()
+  const api = vi.mocked(window.shiliao!.catalogue.query)
+  api.mockReturnValueOnce(pending.promise)
+  const reading = store.setPageSize(100)
+  expect(store.preferencePayload().pageSize).toBe(50)
+  pending.reject(new Error('读取第 1 页失败'))
+  await reading
+  expect(store.pageIndex).toBe(1)
+  expect(store.pageCount).toBe(2)
+  expect(store.pageRows[0]!.id).toBe(51)
+  expect(store.preferencePayload().pageSize).toBe(50)
+  expect(store.pageSizeError).toContain('读取第 1 页失败')
+  api.mockResolvedValueOnce({ ...response(), rows })
+  await store.setPageSize(100)
+  expect([store.pageIndex, store.pageCount, store.pageRows.length]).toEqual([0, 1, 55])
+  expect(store.preferencePayload().pageSize).toBe(100)
+  expect(store.pageSizeError).toBe('')
+  expect(store.draft.keyword).toBe('未提交')
+  expect([...store.checkedIds]).toEqual([55])
+})
+
+it('does not persist a requested page size after cancellation, supersession or switching libraries', async () => {
+  const store = useWorkbenchStore()
+  store.enterContext(true, 'g', 'D:/synthetic')
+  await store.refreshReal()
+  const api = vi.mocked(window.shiliao!.catalogue.query)
+  for (const action of ['stop', 'replace', 'switch']) {
+    const pending = delayResponse<CatalogueResponse>()
+    api.mockResolvedValueOnce(pendingSort(10)).mockReturnValueOnce(pending.promise)
+    const reading = store.setPageSize(20)
+    await flushPromises()
+    if (action === 'stop') store.stopSort()
+    if (action === 'replace') await store.refreshReal()
+    if (action === 'switch') store.enterContext(true, 'new', 'D:/other')
+    pending.resolve({ ...response(), rows: rows.slice(0, 20) })
+    await reading
+    expect(store.preferencePayload().pageSize).toBe(50)
+    expect(store.loading).toBe(false)
+  }
+})
+
 it('round-trips both sort directions and requests the saved order on the first read', async () => {
   const store = useWorkbenchStore()
   const query = vi.mocked(window.shiliao!.catalogue.query)

@@ -40,6 +40,7 @@ test('阅览标签 · 恢复两个固定标签，切换、取消固定与空闲�
   }
   await checkTabs()
   await second.click()
+  await expect(second.getByRole('button', { name: '取消固定标签页' })).toHaveAttribute('aria-pressed', 'true')
   const panel = page.locator('.task-progress-panel')
   await expect(panel.getByRole('status')).toHaveText('当前没有运行中的任务。')
   await expect(panel.getByRole('progressbar')).toHaveCount(0)

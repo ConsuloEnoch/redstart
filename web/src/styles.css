@@ -41,12 +41,30 @@ body { font-size: 14px; line-height: 24px; }
 }
 .sidebar [aria-current="page"] { box-shadow: inset 3px 0 var(--sidebar-accent-foreground); }
 .app-shell.sidebar-collapsed { --sidebar-width: 64px; --main-min-width: 208px; }
+.app-shell.sidebar-collapsed > .sidebar { padding-inline: 0; }
+@media (max-height: 440px) {
+  .app-shell > .sidebar { gap: 8px; padding-block: 8px; }
+  .app-shell > .sidebar .side-nav { row-gap: 0; }
+  .app-shell > .sidebar .mt-auto { gap: 8px; }
+}
 .app-shell.panel-open {
   /* Constrain the rendered track only. The stored drag width is untouched. */
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr) 6px min(var(--dock-width, 420px), max(320px, 100% - var(--sidebar-width) - 6px - var(--main-min-width)));
 }
-.app-panel-splitter { min-height: 0; background: var(--border-strong); cursor: col-resize; }
-.app-panel-splitter:hover { background: var(--primary); }
+.app-shell.panel-only { grid-template-columns: minmax(0, 1fr); }
+.app-shell.panel-only > .sidebar { display: none; }
+.app-shell.panel-only > .panel-dock { grid-column: 1; border-left: none; }
+.app-panel-splitter {
+  min-height: 0;
+  touch-action: none;
+  cursor: col-resize;
+  background: var(--border);
+  display: grid;
+  place-items: center;
+}
+.app-panel-splitter::before { content: ''; width: 2px; height: 48px; background: var(--input); }
+.app-panel-splitter:is(:hover, :focus-visible) { background: var(--ring); outline-offset: -2px; }
+.app-panel-splitter:is(:hover, :focus-visible)::before { background: var(--card); }
 .main-area {
   min-width: 0;
   min-height: 0;

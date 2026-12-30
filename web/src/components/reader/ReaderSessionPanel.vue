@@ -21,6 +21,7 @@ import {
   PencilLine,
   RotateCcw,
   Save,
+  Search,
   Underline,
   WrapText,
   Trash2,
@@ -129,7 +130,8 @@ const currentHitStatistics=computed(()=>{
 function focusHitNavigationToggle() { void nextTick(() => (hitNavigationToggle.value?.$el as HTMLElement | undefined)?.focus({preventScroll:true})) }
 function showHitNavigation() {
   if (hitNavigationModel.value) hitNavigationModel.value.open = true
-  void nextTick(() => sessionElement.value?.querySelector<HTMLElement>('.reader-search-dock button')?.focus({preventScroll:true}))
+  if (shortReader.value) showHitList.value = true
+  void nextTick(() => sessionElement.value?.querySelector<HTMLElement>('.reader-search-dock button')?.focus({ preventScroll: true }))
 }
 const editor = ref<InstanceType<typeof ReaderText> | null>(null)
 const sourceTextView = ref<InstanceType<typeof ReaderText> | null>(null)
@@ -174,8 +176,24 @@ const conflictOpen = ref(false),
 const discardOpen = ref(false)
 const sessionElement = ref<HTMLElement | null>(null), readingElement = ref<HTMLElement | null>(null), hitLayoutElement = ref<HTMLElement | null>(null)
 const sessionWidth = ref(800), readingWidth = ref(800), hitLayoutWidth = ref(0)
+const sessionHeight = ref(600)
+const shortReader = computed(() => sessionHeight.value < 288 && hitLayoutWidth.value < 800)
+const compactTools = computed(() => sessionWidth.value < 560)
+const iconNavigation = computed(() => sessionWidth.value < 392 || shortReader.value)
 const hitPanel = ref<{ resize(size: number): void } | null>(null)
 const hitNavigationAvailable = computed(() => loaded.value && mode.value !== 'source' && Boolean(readSearchContext(props.tab)) && hitNavigationModel.value?.open)
+// In a short pane the navigation list and the page take turns using the reading
+// area. Keep this transient choice separate from the tab's dock preferences.
+const showHitList = ref(false)
+const listOnly = computed(() => shortReader.value && hitNavigationAvailable.value && showHitList.value)
+const showHitPane = computed(() => hitNavigationAvailable.value && (!shortReader.value || showHitList.value))
+watch([shortReader, hitNavigationAvailable], ([short, available]) => {
+  if (!short || !available) showHitList.value = false
+})
+function returnFromHits() {
+  showHitList.value = false
+  focusHitNavigationToggle()
+}
 const hitDockSide = computed(() => Boolean(hitNavigationAvailable.value && hitNavigationModel.value?.dockedExpanded && hitLayoutWidth.value >= 800))
 const hitWidth = computed(() => Math.max(224, Math.min(640, Number(props.tab.state.readerHitWidth) || 240)))
 function storeHitWidth(pixels: number) {
@@ -209,7 +227,10 @@ onMounted(() => {
   sizeObserver = new ResizeObserver(entries => {
     for (const entry of entries) {
       if (entry.contentRect.width <= 0) continue
-      if (entry.target === sessionElement.value) sessionWidth.value = entry.contentRect.width
+      if (entry.target === sessionElement.value) {
+        sessionWidth.value = entry.contentRect.width
+        sessionHeight.value = entry.contentRect.height
+      }
       if (entry.target === readingElement.value) readingWidth.value = entry.contentRect.width
       if (entry.target === hitLayoutElement.value) hitLayoutWidth.value = entry.contentRect.width
     }
@@ -219,6 +240,11 @@ onMounted(() => {
   if (hitLayoutElement.value) sizeObserver.observe(hitLayoutElement.value)
 })
 const dirty = computed(() => text.value !== committed.value || markDirty.value)
+const noHits: TextRange[] = []
+const displayedHits = computed(() => {
+  if (text.value !== committed.value || loaded.value?.meta.textVersion !== baseVersion.value) return noHits
+  return hits.value.length ? hits.value : vectorHits.value
+})
 const pageNo = computed(() => Math.max(1, Number(props.tab.state.page) || 1))
 const expectedDocumentUuid = computed(() =>
   String(
@@ -366,6 +392,7 @@ let draftTimer = 0,
   ignoreChanges = false
 let writes: Promise<void> = Promise.resolve(),
   commitPromise: Promise<void> | null = null
+let writingDraft: { id: string; seq: number } | undefined
 const local = new Map<
   string,
   {
@@ -480,7 +507,16 @@ function marksChanged(value: ReaderAnnotation[]) {
   markDirty.value = true
 }
 async function flushDraft() {
+  // Page changes, autosave and closing a tab must wait for the whole save, including draft I/O.
   if (commitPromise) await commitPromise.catch(() => {})
+  await persistDraft()
+  if (commitPromise) {
+    await commitPromise.catch(() => {})
+    await persistDraft()
+  }
+}
+
+async function persistDraft() {
   remember()
   window.clearTimeout(draftTimer)
   window.clearTimeout(maxDraftTimer)
@@ -488,6 +524,7 @@ async function flushDraft() {
   if (!dirty.value || !loaded.value || persistedSeq.value === seq.value)
     return writes.catch(() => {})
   if (!draftId.value) draftId.value = crypto.randomUUID()
+  if (writingDraft?.id === draftId.value && writingDraft.seq === seq.value) return writes
   const snapshot = {
     ...params(),
     draft_id: draftId.value,
@@ -530,6 +567,7 @@ async function flushDraft() {
       }
     })
   writes = write
+  writingDraft = { id: snapshot.draft_id, seq: snapshot.seq }
   try {
     await write
   } catch (exc) {
@@ -537,6 +575,8 @@ async function flushDraft() {
     props.tab.state.draftSafe = false
     draftStatus.value = '草稿保存失败，输入仍在'
     throw exc
+  } finally {
+    if (writes === write) writingDraft = undefined
   }
 }
 const unregisterFlush = registerReaderFlusher(props.tab.id, async () => {
@@ -707,17 +747,17 @@ async function load() {
         {pages:context.pages,onLimit:(shown,total)=>{if(current===ticket)feedback.value=`已显示前${shown}处高亮（本页共${total}词次），全部词次可在段落中逐处定位。`}},
       )
         .then((value) => {
-          if (current === ticket) {
+          if (current === ticket && !controller.signal.aborted && baseVersion.value === result.meta.textVersion) {
             hits.value = value
             hitIndex.value = 0
             const precise=lastPreciseJump&&lastPreciseJump.generation===target.generation&&lastPreciseJump.documentId===props.tab.state.docId&&lastPreciseJump.page===target.page
-            if (!precise && (searchState !== revealedSearchContext || !restorePosition) && value[0])
+            if (!precise && text.value === result.text && (searchState !== revealedSearchContext || !restorePosition) && value[0])
               editor.value?.jumpTo([value[0]])
             revealedSearchContext = searchState
           }
         })
         .catch((exc) => {
-          if (current === ticket && exc.name !== 'AbortError')
+          if (current === ticket && !controller.signal.aborted && exc.name !== 'AbortError')
             feedback.value = '命中位置暂不可用，可重新载入正文。'
         })
         .finally(() => { if (current === ticket) hitLocating.value = false })
@@ -762,7 +802,8 @@ async function navigate(
   } catch {
     return false
   }
-  if (generation !== library.value.generation || documentId !== props.tab.state.docId || disposed) return false
+  // A save awaited by flushDraft may have opened a conflict for this page.
+  if (conflictOpen.value || generation !== library.value.generation || documentId !== props.tab.state.docId || disposed) return false
   if (!target.ranges) {
     lastPreciseJump = undefined
     vectorHits.value = []
@@ -942,6 +983,10 @@ async function toggleNavigation() {
 }
 async function navigateSection(target:HitJump) {
   if(dirty.value&&target.page===pageNo.value){feedback.value='正文未保存，保存后可精确定位词次。';return}
+  if (listOnly.value) {
+    returnFromHits()
+    await nextTick()
+  }
   const precise={generation:library.value.generation,documentId:props.tab.state.docId,page:target.page}
   lastPreciseJump=precise
   if(!await navigate({page:target.page,ranges:[target.range],textVersion:target.textVersion})) {
@@ -949,120 +994,145 @@ async function navigateSection(target:HitJump) {
   }
 }
 async function saveFormal() {
-  if (saving.value || !dirty.value || !loaded.value) return
+  if (saving.value || !dirty.value || !loaded.value || !matchesTarget.value || loading.value) return
+  saving.value = true
+  error.value = ''
+  feedback.value = ''
+  const initialSeq = seq.value
   try {
-    const key = localKey()
-    let pending = pendingCommits.get(key)
-    if (!pending) {
-      await flushDraft()
-      pending = {
-        target: params(),
-        page: loaded.value.meta.page,
-        expectedVersion: baseVersion.value,
-        commitId: crypto.randomUUID(),
-        snapshot: {
-          text: text.value,
-          marks: clone(annotations.value),
-          id: draftId.value,
-          seq: seq.value,
-        },
-      }
-      pendingCommits.set(key, pending)
-    }
-    const {
-      target,
-      page: targetPage,
-      expectedVersion,
-      commitId,
-      snapshot,
-    } = pending
-    saving.value = true
-    error.value = ''
-    feedback.value = ''
-    const operation = async () => {
-      const result = await readerCall<ReaderCommitResult>('commit', {
-        ...target,
-        expected_version: expectedVersion,
-        commit_id: commitId,
-        draft_id: snapshot.id,
-        seq: snapshot.seq,
-        annotations: snapshot.marks,
-      })
-      if (result.conflict) {
-        pendingCommits.delete(key)
-        await showConflict()
-        return
-      }
-      if (!result.saved) throw new Error('正文未保存，草稿已保留。')
-      pendingCommits.delete(key)
-      let completeMarks = result.annotations || snapshot.marks
-      if ((result.annotationsTotal || 0) > completeMarks.length)
-        completeMarks = await rows('annotations-list', target)
-      committed.value = snapshot.text
-      baseVersion.value = result.textVersion
-      if (loaded.value?.meta.pageUuid === target.page_uuid)
-        loaded.value = {
-          text: snapshot.text,
-          meta: { ...loaded.value.meta, textVersion: result.textVersion },
-        }
-      previousAvailable.value = result.previousAvailable
-      const unchanged =
-        seq.value === snapshot.seq && text.value === snapshot.text
-      baseAnnotations.value = clone(completeMarks)
-      if (unchanged) {
-        annotations.value = completeMarks
-        markDirty.value = false
-      } else {
-        const publishedIds = new Set(completeMarks.map((mark) => mark.id))
-        annotations.value = annotations.value.flatMap((mark) => {
-          if (mark.deleted) {
-            const current = completeMarks.find(item => item.id === mark.id)
-            return current ? [{ ...current, deleted: true }] : []
-          }
-          if (mark.draftOnly && snapshot.marks.some(item => item.id === mark.id)) {
-            const duplicate = completeMarks.find(item => readerMarkMatches(item, mark.kind, mark.ranges, mark.note))
-            if (duplicate) {
-              const merged = { ...mark, id: duplicate.id, textVersion: result.textVersion }
-              delete merged.draftOnly
-              return [merged]
-            }
-          }
-          if (!publishedIds.has(mark.id) || !mark.draftOnly) return mark
-          const published = { ...mark }
-          delete published.draftOnly
-          return published
-        })
-      }
-      if (unchanged || draftId.value === snapshot.id) draftId.value = ''
-      persistedSeq.value = -1
-      protectTab()
-      props.tab.state.readerDraftId = undefined
-      if (unchanged) {
-        local.delete(localKey())
-        draftStatus.value = ''
-        feedback.value =
-          result.draftClosed === false
-            ? '正文已保存，旧草稿清理尚未完成，可稍后处理。'
-            : '正文已保存；相关向量需重新生成。'
-      } else {
-        seq.value += 1
-        draftStatus.value = '保存期间的新修改保留为草稿'
-      }
-      await invalidateReaderPages(
-        target.generation,
-        Number(target.doc_id),
-        targetPage,
-      )
-    }
-    commitPromise = operation()
+    commitPromise = commitFormal(loaded.value.meta.page)
     await commitPromise
   } catch (exc) {
     error.value = message(exc)
   } finally {
     commitPromise = null
     saving.value = false
-    if (dirty.value) void flushDraft().catch(() => {})
+    if (dirty.value && seq.value !== initialSeq) void flushDraft().catch(() => {})
   }
+}
+
+async function commitFormal(page: number) {
+  const key = localKey()
+  let pending = pendingCommits.get(key)
+  if (!pending) {
+    // Freeze before the first await. draftChanged() forks later edits onto another draft.
+    if (!draftId.value) draftId.value = crypto.randomUUID()
+    pending = {
+      target: params(),
+      page,
+      expectedVersion: baseVersion.value,
+      commitId: crypto.randomUUID(),
+      snapshot: {
+        text: text.value,
+        marks: clone(annotations.value),
+        id: draftId.value,
+        seq: seq.value,
+      },
+    }
+    pendingCommits.set(key, pending)
+    try {
+      await persistDraft()
+    } catch (exc) {
+      // Nothing was submitted. Only a lost commit receipt should pin the old version.
+      pendingCommits.delete(key)
+      throw exc
+    }
+  }
+  const { target, page: targetPage, expectedVersion, commitId, snapshot } = pending
+  if (disposed || key !== localKey() || target.generation !== library.value.generation) return
+  const result = await readerCall<ReaderCommitResult>('commit', {
+    ...target,
+    expected_version: expectedVersion,
+    commit_id: commitId,
+    draft_id: snapshot.id,
+    seq: snapshot.seq,
+    annotations: snapshot.marks,
+  })
+  if (result.conflict) {
+    pendingCommits.delete(key)
+    await showConflict()
+    return
+  }
+  if (!result.saved) throw new Error('正文未保存，草稿已保留。')
+  pendingCommits.delete(key)
+  if (result.textVersion !== expectedVersion) {
+    // Search offsets are tied to the version read by this tab. Never paint
+    // them onto rearranged text, even if the original read finishes late.
+    hitAbort?.abort()
+    hits.value = []
+    vectorHits.value = []
+    lastPreciseJump = undefined
+  }
+  if (result.replayed && result.commitTextVersion !== result.textVersion) {
+    // A receipt identifies our original write, but the current page may already
+    // belong to a later writer. Only an explicit rebase may adopt that version.
+    if (draftId.value === snapshot.id) {
+      draftId.value = crypto.randomUUID()
+      persistedSeq.value = -1
+      protectTab()
+    }
+    await persistDraft()
+    await showConflict()
+    return
+  }
+  let completeMarks = result.annotations || snapshot.marks
+  if ((result.annotationsTotal || 0) > completeMarks.length)
+    completeMarks = await rows('annotations-list', target)
+  committed.value = snapshot.text
+  baseVersion.value = result.textVersion
+  if (loaded.value?.meta.pageUuid === target.page_uuid)
+    loaded.value = {
+      text: snapshot.text,
+      meta: { ...loaded.value.meta, textVersion: result.textVersion },
+    }
+  previousAvailable.value = result.previousAvailable
+  const unchanged =
+    seq.value === snapshot.seq && text.value === snapshot.text
+  baseAnnotations.value = clone(completeMarks)
+  if (unchanged) {
+    annotations.value = completeMarks
+    markDirty.value = false
+  } else {
+    const publishedIds = new Set(completeMarks.map((mark) => mark.id))
+    annotations.value = annotations.value.flatMap((mark) => {
+      if (mark.deleted) {
+        const current = completeMarks.find(item => item.id === mark.id)
+        return current ? [{ ...current, deleted: true }] : []
+      }
+      if (mark.draftOnly && snapshot.marks.some(item => item.id === mark.id)) {
+        const duplicate = completeMarks.find(item => readerMarkMatches(item, mark.kind, mark.ranges, mark.note))
+        if (duplicate) {
+          const merged = { ...mark, id: duplicate.id, textVersion: result.textVersion }
+          delete merged.draftOnly
+          return [merged]
+        }
+      }
+      if (!publishedIds.has(mark.id) || !mark.draftOnly) return mark
+      const published = { ...mark }
+      delete published.draftOnly
+      return published
+    })
+  }
+  if (unchanged || draftId.value === snapshot.id) draftId.value = ''
+  persistedSeq.value = -1
+  protectTab()
+  props.tab.state.readerDraftId = undefined
+  if (unchanged) {
+    local.delete(localKey())
+    draftStatus.value = ''
+    feedback.value =
+      result.draftClosed === false
+        ? '正文已保存，旧草稿清理尚未完成，可稍后处理。'
+        : '正文已保存；相关向量需重新生成。'
+  } else {
+    seq.value += 1
+    draftStatus.value = '保存期间的新修改保留为草稿'
+  }
+  await invalidateReaderPages(
+    target.generation,
+    Number(target.doc_id),
+    targetPage,
+  )
 }
 async function showConflict() {
   if (!loaded.value) return
@@ -2007,7 +2077,7 @@ onBeforeUnmount(() => {
     :aria-label="`${tab.title} · 阅览`"
     :aria-busy="loading"
   >
-    <header class="reader-toolbar import-modern">
+    <header v-show="!listOnly" class="reader-toolbar import-modern">
       <div class="reader-page-controls" role="group" aria-label="文献翻页">
         <label class="reader-page-input">
           扫描页
@@ -2023,7 +2093,9 @@ onBeforeUnmount(() => {
           />
           <span v-if="loaded">/ {{ totalPages }}</span>
         </label>
-        <span class="reader-page-label" aria-label="扫描页对应的原书页码" role="status">{{ inputLabel }}</span>
+        <span class="reader-page-label" aria-label="扫描页对应的原书页码" role="status">
+          {{ iconNavigation && inputLabel === '原书页码未标注' ? '未标页码' : inputLabel }}
+        </span>
         <span
           v-if="currentItemTime"
           class="reader-secondary"
@@ -2052,29 +2124,69 @@ onBeforeUnmount(() => {
             </Tooltip>
           </TooltipProvider>
         </div>
-        <div v-if="loaded && mode !== 'source'" class="reader-document-tools" role="group" aria-label="正文操作">
-          <span v-if="mode === 'text'" class="reader-secondary">只读</span>
-          <Button
-            variant="ghost"
-            size="sm"
-            :disabled="!matchesTarget || readFailure || !previousAvailable || dirty || saving"
-            @click="showPrevious"
-          ><RotateCcw class="size-4" aria-hidden="true" />上一版本</Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            :aria-pressed="editor?.preserveLines ?? false"
-            :disabled="!matchesTarget || readFailure"
-            @click="editor?.togglePreserveLines()"
-          ><WrapText class="size-4" aria-hidden="true" />保留原行</Button>
-        </div>
+      </div>
+      <div v-if="loaded && mode !== 'source'" class="reader-document-tools" role="group" aria-label="正文操作">
+        <span v-if="mode === 'text' && !compactTools" class="reader-secondary">只读</span>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger as-child>
+              <Button
+                variant="ghost"
+                :size="compactTools ? 'icon-sm' : 'sm'"
+                aria-label="上一版本"
+                :disabled="!matchesTarget || readFailure || !previousAvailable || dirty || saving"
+                @click="showPrevious"
+              >
+                <RotateCcw class="size-4" aria-hidden="true" /><span v-if="!compactTools">上一版本</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>上一版本</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger as-child>
+              <Button
+                variant="ghost"
+                :size="compactTools ? 'icon-sm' : 'sm'"
+                aria-label="保留原行"
+                :aria-pressed="editor?.preserveLines ?? false"
+                :disabled="!matchesTarget || readFailure"
+                @click="editor?.togglePreserveLines()"
+              >
+                <WrapText class="size-4" aria-hidden="true" /><span v-if="!compactTools">保留原行</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>保留原行</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
       <div class="reader-mode-row">
         <div class="reader-mode-controls reader-aux-controls" role="group" aria-label="阅读辅助">
-          <Button ref="navigationToggle" variant="ghost" size="sm" :aria-expanded="navigationOpen" @click="toggleNavigation">
-            <ListTree class="size-4" aria-hidden="true" />目录与标记
-          </Button>
-          <Button v-if="hitNavigationHidden && mode !== 'source'" ref="hitNavigationToggle" variant="ghost" size="sm" @click="showHitNavigation">显示检索导航</Button>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <Button
+                  ref="navigationToggle" variant="ghost" :size="iconNavigation ? 'icon-sm' : 'sm'"
+                  aria-label="目录与标记" :aria-expanded="navigationOpen" @click="toggleNavigation"
+                >
+                  <ListTree class="size-4" aria-hidden="true" /><span v-if="!iconNavigation">目录与标记</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>目录与标记</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+          <TooltipProvider v-if="shortReader && hitNavigationAvailable">
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <Button
+                  ref="hitNavigationToggle" variant="ghost" size="icon-sm"
+                  :aria-label="listOnly ? '返回阅读' : '查看命中列表'" :aria-pressed="listOnly"
+                  @click="listOnly ? returnFromHits() : showHitNavigation()"
+                ><Search class="size-4" aria-hidden="true" /></Button>
+              </TooltipTrigger>
+              <TooltipContent>{{ listOnly ? '返回阅读' : '查看命中列表' }}</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+          <Button v-else-if="hitNavigationHidden && mode !== 'source'" ref="hitNavigationToggle" variant="ghost" size="sm" @click="showHitNavigation">显示检索导航</Button>
         </div>
         <div class="reader-mode-controls reader-mode-switch" role="group" aria-label="阅读模式">
           <Button variant="ghost" :aria-pressed="mode === 'text'" size="sm" @click="switchMode('text')">
@@ -2090,7 +2202,7 @@ onBeforeUnmount(() => {
       </div>
       <div v-if="loaded && matchesTarget && !readFailure && mode !== 'source' && (mode === 'edit' || dirty)"
         class="reader-proof-actions" role="group" aria-label="校对操作">
-        <Button v-if="mode === 'edit'" size="sm" :disabled="!dirty || saving" @click="saveFormal">
+        <Button v-if="mode === 'edit'" size="sm" :disabled="!dirty || saving || !matchesTarget || loading" :aria-busy="saving" @click="saveFormal">
           <Save class="size-4" aria-hidden="true" />{{ saving ? '正在保存…' : '保存正文' }}
         </Button>
         <Button v-if="dirty" variant="outline" size="sm" :disabled="saving" @click="discardOpen = true">放弃本页草稿</Button>
@@ -2183,8 +2295,8 @@ onBeforeUnmount(() => {
             <!-- The horizontal splitter owns saved widths. Stack the same mounted panes when the list moves above the text. -->
             <ResizablePanelGroup direction="horizontal" class="reader-hit-split"
               :style="{ overflow: 'clip', flexDirection: hitDockSide ? 'row' : 'column' }">
-            <ResizablePanel v-show="hitNavigationAvailable" ref="hitPanel" class="reader-hit-pane"
-              :style="hitDockSide ? { overflow: 'clip' } : { overflow: 'clip', flex: '0 0 auto' }"
+            <ResizablePanel v-show="showHitPane" ref="hitPanel" class="reader-hit-pane"
+              :style="hitDockSide ? { overflow: 'clip' } : { overflow: 'clip', flex: listOnly ? '1 1 0%' : '0 0 auto' }"
               :default-size="hitWidth" :min-size="224" :max-size="Math.min(640, Math.max(224, hitLayoutWidth - 320))" size-unit="px" @resize="storeHitWidth">
             <DockedHitNavigator
               v-if="loaded && mode !== 'source'"
@@ -2199,13 +2311,15 @@ onBeforeUnmount(() => {
               :side-available="hitLayoutWidth >= 800"
               :busy="loading || readFailure || !matchesTarget"
               :dirty="dirty"
-              :visible="visible"
+              :visible="visible && !!showHitPane"
+              :list-only="!!listOnly"
+              @return="returnFromHits"
               @hide="focusHitNavigationToggle"
               @section="navigateSection"
             />
             </ResizablePanel>
             <ResizableHandle v-show="hitDockSide" aria-label="调整命中栏宽度" />
-            <ResizablePanel class="reader-hit-body"
+            <ResizablePanel v-show="!listOnly" class="reader-hit-body"
               :style="hitDockSide ? { overflow: 'clip' } : { overflow: 'clip', flex: '1 1 0%' }" :min-size="320" size-unit="px">
             <div ref="readingElement" class="reader-main-content">
             <ResizablePanelGroup :direction="proofDirection" class="reader-proof-split" style="overflow: clip">
@@ -2317,7 +2431,7 @@ onBeforeUnmount(() => {
                 </div>
                 <ContextMenu @update:open="updateContextMenu">
                   <ContextMenuTrigger as-child>
-                    <div class="reader-text-context" tabindex="0" aria-label="正文阅读区域" @contextmenu.capture="captureSelection" @keydown.capture="captureSelection">
+                    <div class="reader-text-context" tabindex="0" role="group" aria-label="正文阅读区域" @contextmenu.capture="captureSelection" @keydown.capture="captureSelection">
                       <ReaderText
                         v-if="loaded"
                         ref="editor"
@@ -2328,7 +2442,7 @@ onBeforeUnmount(() => {
                         :active="visible && mode !== 'source' && matchesTarget"
                         hide-read-only
                         :annotations="visibleAnnotations"
-                        :highlights="hits.length ? hits : vectorHits"
+                        :highlights="displayedHits"
                         :font-size="fontSize"
                         @change="textChanged"
                         @annotations-change="marksChanged"

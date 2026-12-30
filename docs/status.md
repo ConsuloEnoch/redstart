@@ -10,6 +10,8 @@
 
 [大库检索与报刊查期](cli.md#newspaper-search)支持限时检索、分页保护、可选繁简同查、按期号定位相邻记录、精确出版日筛选及空白正文计数。[本地 CSV 校订](cli.md#publication-dates)按明确映射写入，不自动推算日期。插件读取配置时忽略不认识的权限名，已有授权不扩大。[复验与限制](qa.md#cli-agent-003)
 
+**0.7.0 Alpha 3 源码候选**（`0.7.0a3`）已更新全目与阅读工作区。 修正全选期间改选、词次重试、校对保存、分页和小窗放大时的问题。新增窄栏检索、键盘调宽和长命中页导航，矮窗口可在正文与命中列表间切换。见[使用方法](usage.md#catalogue-workspace)、[问题与复验](qa.md#workspace-retest)及[待人工核对](acceptance.md#workspace-review)。这些桌面改动未纳入 0.7.0a2 便携包。
+
 [档案 Agent 接口](cli.md#archive-agent)和[逐件档案建目及补正文](cli.md#archive-import)已随包提供。写入需显式授予 `archive`。Windows 插件已修复首次预检 Excel 总目可能一直等待的问题。独立 MCP 仍只有十个只读工具。[档案验证](qa.md#cli-agent-001) · [源码交互助手](../scripts/archive_batch.py)
 
 本机归档位于 `packaging/out/artifacts/`，主文件名为 `Redstart-0.7.0a2-win32-x64-g9cfdc413-20261230215024`。ZIP 和 tar.xz 任选一种。保留 0.6.1 和 0.7.0a1 的程序目录、两种归档和[校验文件](../packaging/README.md#复核已有产物)。[构建摘要与测试范围](archive/web2.md#desktop-070a2)

@@ -55,6 +55,13 @@ export const useWorkbenchStore = defineStore('workbench', () => {
   let resumeBatch: { ids: number[]; cursor: number; sum: number; completed: number } | undefined
   const sortProgress = ref<(CatalogueSortProgress & { key: SortKey }) | null>(null)
   const catalogueError = ref('')
+  const pageSizeError = ref('')
+  let failedPageSize: WebPreferences['pageSize'] | undefined
+  let selectionSerial = 0
+  function cancelSelectAll() {
+    selectionSerial++
+    selectionLoading.value = false
+  }
   let receivedCatalogue = false
   let restoreAppliedStatistics: (() => void) | undefined
   function stopStatistics() {
@@ -315,6 +322,9 @@ export const useWorkbenchStore = defineStore('workbench', () => {
     stopStatistics();resetStatistics('idle')
     sortProgress.value = null
     catalogueError.value = ''
+    pageSizeError.value = ''
+    failedPageSize = undefined
+    cancelSelectAll()
     receivedCatalogue = false
     customFields.value=[];hiddenCustom.value=[]
     editionOccurrences.value=null
@@ -322,7 +332,7 @@ export const useWorkbenchStore = defineStore('workbench', () => {
       if (key.startsWith('custom.')) delete preferences.value.columnWidths[key]
     }
     if(preferences.value.sortKey.startsWith('custom.'))commitSort('id', false)
-    requestSerial++;real.value=isReal;generation.value=nextGeneration;libraryPath.value=path;loading.value=false;selectionLoading.value=false
+    requestSerial++;real.value=isReal;generation.value=nextGeneration;libraryPath.value=path;loading.value=false
     draft.value=emptyQuery();applied.value=emptyQuery();scopeIds.value=null;checkedIds.value=new Set();selectionAnchor.value=null;pageIndex.value=0;activeId.value=null
     records.value={};resultIds.value=[];realTotal.value=0;realTotalHits.value=0;realHits.value=new Map();realPreviews.value=new Map();realPublication.value=[];validationError.value='';validationField.value='';queryRevision.value++
     results.value=isReal?[]:sortDocuments(filterDocuments(applied.value,null),preferences.value.sortKey,preferences.value.descending)
@@ -345,13 +355,17 @@ export const useWorkbenchStore = defineStore('workbench', () => {
     loading.value = false
   }
   async function fetchReal(next=cloneQuery(applied.value),scope=scopeIds.value,index=pageIndex.value,newQuery=false,preserveDraft=false,
-    { sortKey, descending }: Pick<WebPreferences, 'sortKey' | 'descending'> = preferences.value) {
+    { sortKey = preferences.value.sortKey, descending = preferences.value.descending, pageSize: requestedSize }:
+      Partial<Pick<WebPreferences, 'sortKey' | 'descending' | 'pageSize'>> = {}) {
     if (!window.shiliao?.catalogue || !generation.value) return false
     const api = window.shiliao.catalogue
+    cancelSelectAll()
+    failedPageSize = undefined
+    pageSizeError.value = ''
     stopStatistics()
     const ticket = ++requestSerial, epoch = generation.value, draftAtStart = JSON.stringify(draft.value)
     const ids = scope === null ? null : [...scope]
-    const limit = pageSize.value
+    const limit = requestedSize ?? pageSize.value
     const current = () => ticket === requestSerial && epoch === generation.value
     loading.value = true
     validationError.value = catalogueError.value = ''
@@ -392,6 +406,7 @@ export const useWorkbenchStore = defineStore('workbench', () => {
       // Publish only a completed, current order. Autosave must never pick up a
       // sort that failed, was stopped, or is still checking earlier batches.
       commitSort(sortKey, descending)
+      if (requestedSize !== undefined) preferences.value.pageSize = requestedSize
       receivedCatalogue = true
       const oldCount=checkedIds.value.size;results.value=response.rows;registerRecords(response.rows);resultIds.value=response.ids;realTotal.value=response.total;realTotalHits.value=response.totalHits;editionOccurrences.value=response.editionOccurrences??null
       realPublication.value=response.publication;realTypes.value=response.types;realTags.value=response.tags
@@ -410,7 +425,10 @@ export const useWorkbenchStore = defineStore('workbench', () => {
         const message = error instanceof Error ? error.message : String(error)
         const reason = message.includes('sidecar 请求超时：catalogue.query')
           ? '全目查询超时。可重试，或到库管理检查大库索引。' : message
-        if (!receivedCatalogue && !newQuery) catalogueError.value = reason
+        if (requestedSize !== undefined) {
+          failedPageSize = requestedSize
+          pageSizeError.value = `每页仍显示 ${pageSize.value} 部。未能改为 ${requestedSize} 部。${reason}`
+        } else if (!receivedCatalogue && !newQuery) catalogueError.value = reason
         else validationError.value = reason
         validationField.value = ''
       }
@@ -440,6 +458,7 @@ export const useWorkbenchStore = defineStore('workbench', () => {
     } catch (error) {
       // A later invalid submission still supersedes an earlier pending query.
       // Keep the applied results/checks and do not let that response erase it.
+      cancelSelectAll()
       requestSerial++;stopStatistics(); loading.value = false; sortProgress.value = null
       validationError.value = error instanceof Error ? error.message : String(error)
       validationField.value = error instanceof QueryValidationError ? error.field : ''
@@ -485,22 +504,67 @@ export const useWorkbenchStore = defineStore('workbench', () => {
   const cancelScope = () => execute(cloneQuery(applied.value), null)
   function scopeSelected() { if (!checkedIds.value.size) { validationError.value = '请先勾选要圈定的文献。'; return false } return execute(cloneQuery(draft.value), new Set(checkedIds.value)) }
   function toggleChecked(id: number, pageRow?: number, shift = false) {
+    cancelSelectAll()
     const next = new Set(checkedIds.value)
     if (shift && selectionAnchor.value !== null && pageRow !== undefined) { const [start, end] = [selectionAnchor.value, pageRow].sort((a, b) => a - b); pageRows.value.slice(start, end + 1).forEach((doc) => next.add(doc.id)) }
     else { next.has(id) ? next.delete(id) : next.add(id); if (pageRow !== undefined) selectionAnchor.value = pageRow }
     checkedIds.value = next
   }
-  function togglePage() { const next = new Set(checkedIds.value); const check = pageCheckState.value !== 'all'; pageRows.value.forEach((doc) => check ? next.add(doc.id) : next.delete(doc.id)); checkedIds.value = next }
-  const selectAllResults = async () => {
-    if(!real.value){checkedIds.value=new Set(results.value.map(doc=>doc.id));return}
-    if(!window.shiliao||loading.value||selectionLoading.value)return
-    const epoch=generation.value,ticket=requestSerial,ids=[...resultIds.value];selectionLoading.value=true
-    try{for(let offset=0;offset<ids.length;offset+=100){const response=await window.shiliao.catalogue.records(epoch,ids.slice(offset,offset+100));if(epoch!==generation.value||ticket!==requestSerial)return;registerRecords(response.rows)}if(epoch===generation.value&&ticket===requestSerial)checkedIds.value=new Set(ids.filter(id=>Boolean(records.value[id])))}
-    catch(error){validationError.value=error instanceof Error?error.message:String(error)}finally{if(epoch===generation.value)selectionLoading.value=false}
+  function togglePage() {
+    cancelSelectAll()
+    const next = new Set(checkedIds.value)
+    const check = pageCheckState.value !== 'all'
+    pageRows.value.forEach(doc => check ? next.add(doc.id) : next.delete(doc.id))
+    checkedIds.value = next
   }
-  const clearSelection = () => { checkedIds.value = new Set(); selectionAnchor.value = null }
+  async function selectAllResults() {
+    if (!real.value) {
+      checkedIds.value = new Set(results.value.map(doc => doc.id))
+      selectionAnchor.value = null
+      return
+    }
+    if (!window.shiliao || loading.value || selectionLoading.value) return
+    const epoch = generation.value
+    const ticket = ++selectionSerial
+    const current = () => ticket === selectionSerial && epoch === generation.value
+    const ids = [...resultIds.value]
+    selectionLoading.value = true
+    try {
+      for (let offset = 0; offset < ids.length; offset += 100) {
+        const batch = ids.slice(offset, offset + 100)
+        const response = await window.shiliao.catalogue.records(epoch, batch)
+        if (!current()) return
+        const received = new Set(response.rows.map(row => row.id))
+        if (response.generation !== epoch || batch.some(id => !received.has(id))) {
+          throw new Error('部分文献已变化，请刷新全目后重新选择。')
+        }
+        registerRecords(response.rows)
+      }
+      checkedIds.value = new Set(ids)
+      selectionAnchor.value = null
+    } catch (error) {
+      if (current()) validationError.value = error instanceof Error ? error.message : String(error)
+    } finally {
+      if (current()) selectionLoading.value = false
+    }
+  }
+  function clearSelection() {
+    cancelSelectAll()
+    checkedIds.value = new Set()
+    selectionAnchor.value = null
+  }
   function setPage(index: number) { const target=Math.max(0, Math.min(pageCount.value - 1,index));if(real.value){void fetchReal(cloneQuery(applied.value),scopeIds.value,target,false,true);return}pageIndex.value=target;selectionAnchor.value=null }
-  function setPageSize(size: 20 | 50 | 100) { preferences.value.pageSize = size;if(real.value){void fetchReal(cloneQuery(applied.value),scopeIds.value,0,false,true);return}pageIndex.value=0;selectionAnchor.value=null }
+  function setPageSize(size: WebPreferences['pageSize']) {
+    if (real.value && generation.value) {
+      return fetchReal(cloneQuery(applied.value), scopeIds.value, 0, false, true, { pageSize: size })
+    }
+    preferences.value.pageSize = size
+    pageIndex.value = 0
+    selectionAnchor.value = null
+  }
+  function retryPageSize() {
+    if (failedPageSize !== undefined) return setPageSize(failedPageSize)
+  }
   function setSort(key: SortKey, descending = key === 'hits' || key === 'occurrences') {
     if (real.value) {
       return fetchReal(cloneQuery(applied.value), scopeIds.value, pageIndex.value, false, true, { sortKey: key, descending })
@@ -576,7 +640,7 @@ export const useWorkbenchStore = defineStore('workbench', () => {
     appliedChips, textSearchActive, publicationDocuments, hitMap, hitPreviews, draftDirty, visibleColumns, batchTargets, lastSelectionMessage, messageSequence, applyDraft, applyCustomConditions, clearAdvanced, resetQuery, setPublicationRange, setUnknownYearOnly,
     resultIds, scopeOcr: (ids: number[]) => fetchReal(cloneQuery(applied.value), new Set(ids), 0, true, true),
     removeChip, cancelScope, scopeSelected, focusDocument: (id:number) => execute(emptyQuery(),new Set([id])), toggleChecked, togglePage, selectAllResults, clearSelection, setPage,
-    setPageSize, sortBy, setSort, stopSort, sortProgress, catalogueError, activate,
+    setPageSize, pageSizeError, retryPageSize, sortBy, setSort, stopSort, sortProgress, catalogueError, activate,
     hitStatistics,statisticsState,statisticsError,statisticsCompleted,statisticsTotal,totalOccurrences,occurrenceCount,occurrenceDescription,stopStatistics,resumeStatistics,
     updateColumnWidth, toggleColumn, moveColumn, hydratePreferences, preferencePayload }
 })

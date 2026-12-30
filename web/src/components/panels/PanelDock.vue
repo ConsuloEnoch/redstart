@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Maximize2, Minimize2, PanelRightClose } from '@lucide/vue'
+import { ArrowLeft, Maximize2, Minimize2, PanelRightClose } from '@lucide/vue'
 import { Button } from '../ui/button'
 import {
   Tooltip,
@@ -12,7 +12,10 @@ import { usePanelStore } from '../../stores/panels'
 import { useLibraryStore } from '../../stores/library'
 import DockviewWorkspace from './DockviewWorkspace.vue'
 import PanelNodeView from './PanelNodeView.vue'
-withDefaults(defineProps<{ visible?: boolean }>(), { visible: true })
+withDefaults(defineProps<{ visible?: boolean; single?: boolean; returnLabel?: string }>(), {
+  visible: true, returnLabel: '返回主区',
+})
+defineEmits<{ return: [] }>()
 const panels = usePanelStore(),
   library = useLibraryStore()
 const modern = computed(() => Boolean(window.shiliao?.reader) && !library.demo)
@@ -24,8 +27,14 @@ const modern = computed(() => Boolean(window.shiliao?.reader) && !library.demo)
     :class="{ 'modern-panel-dock': modern }"
     aria-label="右侧工作区"
   >
+    <header v-if="single" class="reader-dock-toolbar import-modern">
+      <Button size="sm" variant="outline" @click="$emit('return')">
+        <ArrowLeft class="size-4" aria-hidden="true" />{{ returnLabel }}
+      </Button>
+      <strong>阅览工作区</strong>
+    </header>
     <template v-if="modern">
-      <TooltipProvider>
+      <TooltipProvider v-if="!single">
         <header class="reader-dock-toolbar import-modern">
           <strong>阅览工作区</strong>
           <div>

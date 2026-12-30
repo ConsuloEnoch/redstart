@@ -63,6 +63,8 @@ export interface ReaderLocation {
 export interface ReaderCommitResult {
   saved: boolean
   conflict?: boolean
+  replayed?: boolean
+  commitTextVersion?: string
   textVersion: string
   text: string
   pageId: number

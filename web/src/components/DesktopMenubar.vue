@@ -16,7 +16,7 @@ import { useCatalogueOverlay } from './useCatalogueOverlay'
 import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem, MenubarSeparator } from './ui/menubar'
 
 const props = defineProps<{ collapsed: boolean }>()
-const emit = defineEmits<{ toggle: []; help: [] }>()
+const emit = defineEmits<{ toggle: []; help: []; navigate: [] }>()
 const library = useLibraryStore()
 const workbench = useWorkbenchStore()
 const management = useDocumentManagementStore()
@@ -59,6 +59,7 @@ const appIcon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.hre
 watch(open, value => overlay('desktop-menu', Boolean(value)))
 
 function navigate(page: 'catalogue' | 'library' | 'settings' | 'import' | 'history') {
+  emit('navigate')
   if (panels.dockExpanded) panels.toggleExpanded()
   if (page === 'import' || page === 'history') {
     management.page = page

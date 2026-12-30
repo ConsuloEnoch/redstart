@@ -410,6 +410,84 @@ describe('ReaderSessionPanel formal text and recoverable drafts', () => {
     expect(exposed.setViewState).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'source' }))
   })
 
+  it('locks formal save during draft persistence and commits the exact snapshot clicked', async () => {
+    const writing = deferred<{ saved: boolean }>()
+    const normal = mocks.call.getMockImplementation()!
+    mocks.call.mockImplementation((operation, params) => operation === 'draft-put' && params.seq === 1
+      ? writing.promise : normal(operation, params))
+    const { wrapper, tab: target } = open()
+    await flushPromises()
+    await editor(wrapper).setValue('甲本')
+    const save = button(wrapper, '保存正文')
+    void save.trigger('click')
+    await save.trigger('click')
+    await flushPromises()
+    expect(save.attributes('disabled')).toBeDefined()
+    expect(commits()).toHaveLength(0)
+    await editor(wrapper).setValue('甲本续改')
+    writing.resolve({ saved: true })
+    await flushPromises()
+    expect(commits()).toHaveLength(1)
+    expect(commits()[0]![1]).toMatchObject({ draft_id: puts()[0].draft_id, seq: 1 })
+    expect(puts().filter(item => item.seq === 1)).toHaveLength(1)
+    expect(puts().at(-1)).toMatchObject({ text: '甲本续改', base_version: version('s') })
+    expect(puts().at(-1).draft_id).not.toBe(puts()[0].draft_id)
+    expect(target.dirty).toBe(true)
+    expect(target.state.draftSafe).toBe(true)
+    expect(wrapper.text()).not.toContain('草稿保存失败')
+  })
+
+  it('does not retry an unsubmitted snapshot after its draft failed to persist', async () => {
+    const normal = mocks.call.getMockImplementation()!
+    let blocked = true
+    mocks.call.mockImplementation((op, params) => op === 'draft-put' && blocked
+      ? Promise.reject(new Error('草稿存储暂不可用')) : normal(op, params))
+    const { wrapper } = open()
+    await flushPromises()
+    await editor(wrapper).setValue('尚未提交')
+    await button(wrapper, '保存正文').trigger('click')
+    await flushPromises()
+    expect(commits()).toHaveLength(0)
+    expect(wrapper.text()).toContain('草稿存储暂不可用')
+    blocked = false
+    await editor(wrapper).setValue('重新编辑')
+    await button(wrapper, '保存正文').trigger('click')
+    await flushPromises()
+    expect(commits()).toHaveLength(1)
+    expect(commits()[0]![1]).toMatchObject({ draft_id: puts().at(-1).draft_id, seq: puts().at(-1).seq })
+    expect(puts().at(-1).text).toBe('重新编辑')
+    expect(wrapper.text()).not.toContain('草稿存储暂不可用')
+  })
+
+  it('shares the in-flight autosave and holds page navigation through the commit receipt', async () => {
+    const writing = deferred<{ saved: boolean }>()
+    const receipt = deferred<{ saved: boolean; textVersion: string }>()
+    const normal = mocks.call.getMockImplementation()!
+    mocks.call.mockImplementation((op, params) => {
+      if (op === 'draft-put') return writing.promise
+      if (op === 'commit') return receipt.promise
+      return normal(op, params)
+    })
+    const { wrapper, tab: target } = open()
+    await flushPromises()
+    await editor(wrapper).setValue('自动保存中手动提交')
+    await vi.advanceTimersByTimeAsync(550)
+    await flushPromises()
+    expect(puts()).toHaveLength(1)
+    await button(wrapper, '保存正文').trigger('click')
+    await button(wrapper, '下一页').trigger('click')
+    writing.resolve({ saved: true })
+    await flushPromises()
+    expect(target.state.page).toBe(1)
+    expect(puts()).toHaveLength(1)
+    expect(commits()).toHaveLength(1)
+    receipt.resolve({ saved: true, textVersion: version('s') })
+    await flushPromises()
+    expect(target.state.page).toBe(2)
+    expect((editor(wrapper).element as HTMLTextAreaElement).value).toBe('正式第2页')
+    expect(puts()).toHaveLength(1)
+  })
+
   it('keeps input made while a manual commit is delayed and persists it under the new base version', async () => {
     const pending = deferred<any>()
     const normal = mocks.call.getMockImplementation()!
@@ -430,9 +508,10 @@ describe('ReaderSessionPanel formal text and recoverable drafts', () => {
   it('reuses the same immutable commit after the server saved but its reply was lost', async () => {
     const normal = mocks.call.getMockImplementation()!
     let attempt = 0
-    mocks.call.mockImplementation((operation, params) => {
-      if (operation === 'commit' && ++attempt === 1) return Promise.reject(new Error('提交回执丢失'))
-      return normal(operation, params)
+    mocks.call.mockImplementation(async (operation, params) => {
+      if (operation !== 'commit') return normal(operation, params)
+      if (++attempt === 1) throw new Error('提交回执丢失')
+      return { ...await normal(operation, params), replayed: true, commitTextVersion: version('s') }
     })
     const { wrapper } = open()
     await flushPromises(); await editor(wrapper).setValue('本次不可重复的正式提交')
@@ -443,6 +522,56 @@ describe('ReaderSessionPanel formal text and recoverable drafts', () => {
     expect(commits()).toHaveLength(2)
     expect(commits()[1]![1]).toMatchObject({ commit_id: first.commit_id, expected_version: first.expected_version, draft_id: first.draft_id, seq: first.seq })
     expect(wrapper.text()).toContain('正文已保存')
+  })
+
+  it.each([false, true])('requires explicit rebase when a replayed save has been superseded (continued=%s)', async continued => {
+    const normal = mocks.call.getMockImplementation()!
+    let attempt = 0
+    mocks.call.mockImplementation(async (operation, params) => {
+      if (operation !== 'commit') return normal(operation, params)
+      if (++attempt === 1) throw new Error('提交回执丢失')
+      if (attempt === 2) return {
+        saved: true, replayed: true, commitTextVersion: version('a'), textVersion: version('b'), text: '另一标签保存的正文',
+      }
+      return normal(operation, params)
+    })
+    const { wrapper, tab: target } = open()
+    await flushPromises()
+    await editor(wrapper).setValue('首次提交')
+    await button(wrapper, '保存正文').trigger('click')
+    await flushPromises()
+    const original = commits()[0]![1]
+    if (continued) {
+      await editor(wrapper).setValue('提交后续写')
+      await vi.advanceTimersByTimeAsync(550)
+      await flushPromises()
+    }
+    const savedDraft = puts().at(-1)
+    const input = continued ? '提交后续写' : '首次提交'
+    mocks.acquire.mockReturnValue({ promise: Promise.resolve(page(1, '另一标签保存的正文', version('b'))), release: vi.fn() })
+    void button(wrapper, '保存正文').trigger('click')
+    if (continued) await button(wrapper, '下一页').trigger('click')
+    await flushPromises()
+    expect(target.state.page).toBe(1)
+    expect(commits()).toHaveLength(2)
+    expect(commits()[1]![1]).toEqual(original)
+    expect(wrapper.text()).toContain('正式正文已改变，草稿已保留')
+    expect(wrapper.get('[data-test="dialog"] textarea').element).toHaveProperty('value', '另一标签保存的正文')
+    expect(editor(wrapper).element).toHaveProperty('value', input)
+    expect(puts().at(-1)).toMatchObject({ text: input, base_version: original.expected_version })
+    expect(puts().at(-1).draft_id).not.toBe(original.draft_id)
+    if (continued) expect(puts().at(-1).draft_id).toBe(savedDraft.draft_id)
+    expect(target.dirty).toBe(true)
+    expect(target.state.draftSafe).toBe(true)
+
+    await button(wrapper, '已核对，采用此保存基准').trigger('click')
+    await flushPromises()
+    expect(commits()).toHaveLength(2)
+    expect(puts().at(-1)).toMatchObject({ text: input, base_version: version('b') })
+    await button(wrapper, '保存正文').trigger('click')
+    await flushPromises()
+    expect(commits()[2]![1]).toMatchObject({ expected_version: version('b'), draft_id: puts().at(-1).draft_id })
+    expect(commits()[2]![1].commit_id).not.toBe(original.commit_id)
   })
 
   it('keeps later edits in a separate draft while retrying a missing formal receipt', async () => {
@@ -576,6 +705,26 @@ describe('ReaderSessionPanel formal text and recoverable drafts', () => {
     await button(wrapper, '恢复 合成日期').trigger('click'); await flushPromises()
     expect(wrapper.text()).toContain('未拼接不同草稿')
     expect((editor(wrapper).element as HTMLTextAreaElement).value).toBe('正式第1页')
+  })
+
+  it.each([false, true])('never applies old hit offsets to corrected text (delayed=%s)', async delayed => {
+    const target = tab()
+    target.state.searchContext = { version: 1, query: { ...emptyQuery(), keyword: '正式' }, pages: [1] }
+    const ranges = [{ start: 0, end: 2 }]
+    const old = deferred<typeof ranges>()
+    mocks.hits.mockImplementation(() => delayed ? old.promise : Promise.resolve(ranges))
+    const { wrapper } = open(target)
+    await flushPromises()
+    const text = wrapper.findComponent(TextStub)
+    expect(text.props('highlights')).toEqual(delayed ? [] : ranges)
+    await editor(wrapper).setValue('新增文字。正式第1页')
+    await button(wrapper, '保存正文').trigger('click')
+    await flushPromises()
+    old.resolve(ranges)
+    await flushPromises()
+    expect(commits()).toHaveLength(1)
+    expect(text.props('highlights')).toEqual([])
+    expect((editor(wrapper).element as HTMLTextAreaElement).value).toBe('新增文字。正式第1页')
   })
 
   it('keeps a shared query snapshot immutable when one tab commits', async () => {

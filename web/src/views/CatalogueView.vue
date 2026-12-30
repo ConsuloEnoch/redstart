@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
-import { ChevronDown, ChevronUp, Columns3, FileSearch, PanelRightClose, PanelRightOpen, RefreshCw, Search, Sparkles } from '@lucide/vue'
+import { useElementSize } from '@vueuse/core'
+import { ChevronDown, ChevronUp, Columns3, FileSearch, MoreHorizontal, PanelRightClose, PanelRightOpen, RefreshCw, Search, Sparkles } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { ContextMenuItem } from '@/components/ui/context-menu'
 import { Dialog, DialogTrigger } from '@/components/ui/dialog'
@@ -104,6 +105,16 @@ function changeTextSource(source: unknown) {
 
 const columnsOpen = ref(false)
 const searchOpen = ref(true)
+const catalogue = ref<HTMLElement>()
+function toggleSearch() {
+  searchOpen.value = !searchOpen.value
+  const main = catalogue.value?.closest<HTMLElement>('.main-area')
+  if (main) main.scrollTop = 0
+}
+const { width: contentWidth } = useElementSize(catalogue)
+const compact = computed(() => contentWidth.value > 0 && contentWidth.value < 480)
+const toolsOpen = ref(false)
+watch(() => [library.value.generation, vector.mode], () => { toolsOpen.value = false })
 type CatalogueDialog = 'export' | 'cite' | 'zotero-import' | 'tags' | 'delete' | 'more'
 const dialog = ref<{ kind: CatalogueDialog; targets: DemoDocument[]; opener?: HTMLElement } | null>(null)
 const statusMessage = ref('')
@@ -133,6 +144,32 @@ function changeMode(next: string | number) {
 }
 
 let statusTimer = 0
+// Keep keyboard focus in the query. Scroll only the catalogue, and only enough
+// to show the first result of an accepted search in a short or narrow pane.
+watch(() => store.queryRevision, (_revision, _previous, onCleanup) => {
+  if (!store.textSearchActive) return
+  const main = catalogue.value?.closest<HTMLElement>('.main-area')
+  if (!main) return
+  const initialTop = main.scrollTop
+  let frame = 0
+  // A brief statistics progress line can disappear before the final rows paint.
+  // Never move the user's viewport if they have already scrolled in the meantime.
+  const reveal = () => {
+    if (store.loading || store.draftDirty || vector.mode !== 'normal' || main.scrollTop !== initialTop) return
+    const row = catalogue.value?.querySelector('tr[data-row-id]')
+    if (!row) return
+    const bounds = main.getBoundingClientRect()
+    const result = row.getBoundingClientRect()
+    const excess = result.bottom - bounds.bottom
+    if (excess > 1) main.scrollTop += Math.min(excess + 16, Math.max(0, result.top - bounds.top - 64))
+  }
+  const timer = window.setTimeout(() => { frame = requestAnimationFrame(reveal) },
+    store.statisticsState === 'running' ? 200 : 0)
+  onCleanup(() => {
+    window.clearTimeout(timer)
+    cancelAnimationFrame(frame)
+  })
+}, { flush: 'post' })
 const startRow = computed(() => store.total ? store.pageIndex * store.pageSize + 1 : 0)
 const endRow = computed(() => Math.min(store.total, (store.pageIndex + 1) * store.pageSize))
 
@@ -169,8 +206,8 @@ onBeforeUnmount(() => {
 
 <template>
   <TooltipProvider :delay-duration="300">
-    <div class="catalogue search-modern">
-      <Tabs class="min-h-0 min-w-0 flex-1 gap-4" :model-value="vector.mode" @update:model-value="changeMode">
+    <div ref="catalogue" class="catalogue search-modern">
+      <Tabs class="catalogue-tabs min-h-0 min-w-0 flex-1 gap-4" :model-value="vector.mode" @update:model-value="changeMode">
         <header class="catalogue-header flex min-w-0 flex-wrap items-center gap-4">
           <h1 class="text-2xl leading-8 font-semibold">全目</h1>
           <TabsList class="min-h-8 max-w-full flex-wrap justify-start bg-transparent" aria-label="检索模式">
@@ -178,27 +215,47 @@ onBeforeUnmount(() => {
               v-for="mode in modes"
               :key="mode.key"
               :value="mode.key"
+              :aria-label="mode.label"
               class="h-8 px-4 py-0 data-[state=active]:bg-accent data-[state=active]:text-accent-foreground"
             >
               <component :is="mode.icon" class="size-4" aria-hidden="true" />
-              {{ mode.label }}
+              {{ compact && contentWidth < 224 ? mode.label.slice(0, 2) : mode.label }}
             </TabsTrigger>
           </TabsList>
-          <Button
-            v-if="vector.mode === 'normal'"
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-controls="normal-search"
-            :aria-expanded="searchOpen"
-            @click="searchOpen = !searchOpen"
-          >
-            <component :is="searchOpen ? ChevronUp : ChevronDown" class="size-4" aria-hidden="true" />
-            {{ searchOpen ? '收起检索栏' : '展开检索栏' }}
-          </Button>
+          <Tooltip v-if="vector.mode === 'normal'">
+            <TooltipTrigger as-child>
+              <Button
+                type="button"
+                variant="ghost"
+                :size="compact && contentWidth < 264 ? 'icon-sm' : 'sm'"
+                aria-controls="normal-search"
+                :aria-label="searchOpen ? '收起检索栏' : '展开检索栏'"
+                :aria-expanded="searchOpen"
+                @click="toggleSearch"
+              >
+                <component :is="searchOpen ? ChevronUp : ChevronDown" class="size-4" aria-hidden="true" />
+                <span v-if="!compact || contentWidth >= 264">{{ searchOpen ? '收起检索栏' : '展开检索栏' }}</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">{{ searchOpen ? '收起检索栏' : '展开检索栏' }}</TooltipContent>
+          </Tooltip>
           <div class="header-actions ml-auto flex min-w-0 flex-wrap items-center gap-2">
-            <LocateSourceDialog @open-edition="(doc, loc) => edition = { document: doc, location: loc as any }" />
-            <CatalogueTools v-if="cataloguing && vector.mode === 'normal'" ref="catalogueTools" />
+            <Tooltip v-if="compact && library.ready && vector.mode === 'normal'">
+              <TooltipTrigger as-child>
+                <Button
+                  type="button" size="icon-sm" variant="ghost" aria-label="文献工具"
+                  aria-controls="catalogue-tools" :aria-expanded="toolsOpen" @click="toolsOpen = !toolsOpen"
+                ><MoreHorizontal class="size-4" aria-hidden="true" /></Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">文献工具</TooltipContent>
+            </Tooltip>
+            <div
+              v-show="!compact || toolsOpen || vector.mode !== 'normal'"
+              id="catalogue-tools" class="catalogue-tools flex min-w-0 flex-wrap items-center gap-2"
+            >
+              <LocateSourceDialog @open-edition="(doc, loc) => edition = { document: doc, location: loc as any }" />
+              <CatalogueTools v-if="cataloguing && vector.mode === 'normal'" ref="catalogueTools" />
+            </div>
             <Tooltip v-if="library.ready && vector.mode === 'normal'">
               <TooltipTrigger as-child>
                 <Button
@@ -243,9 +300,9 @@ onBeforeUnmount(() => {
             </Tooltip>
           </div>
         </header>
-        <TabsContent value="normal" class="flex min-h-0 min-w-0 flex-col gap-4">
+        <TabsContent value="normal" class="normal-results flex min-h-0 min-w-0 flex-col gap-4">
           <section v-show="searchOpen" id="normal-search" class="search-panel search-zone grid min-w-0 shrink-0 gap-2" aria-label="检索">
-            <SearchBuilder>
+            <SearchBuilder :compact="compact">
               <template v-if="cataloguing" #version>
                 <div class="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
                   <label for="catalogue-text-source">全文版本</label>
@@ -271,15 +328,18 @@ onBeforeUnmount(() => {
           </section>
 
           <section class="workspace web1-workspace flex min-w-0 flex-1 flex-col rounded-lg border border-border bg-card">
-            <PublicationTimeline v-if="store.total || (!store.loading && !store.catalogueError)" class="p-4" />
+            <p v-if="!searchOpen && store.validationError" role="alert" class="wrap-anywhere p-4 text-sm text-destructive">
+              {{ store.validationError }}
+            </p>
+            <PublicationTimeline v-if="store.total || (!store.loading && !store.catalogueError)" class="px-4 py-2" :compact="compact" />
             <div class="results-panel flex min-w-0 flex-1 flex-col border-t border-border">
               <BatchToolbar @open="openDialog" @action="kind => action(kind, store.batchTargets.map(doc => doc.id))" />
               <div
                 v-if="store.textSearchActive"
                 class="search-results-summary flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2 text-xs leading-6 text-muted-foreground"
               >
-                <span>“{{ store.applied.keyword || '全文条件' }}” · {{ store.total }} 部文献</span>
-                <div class="flex flex-wrap items-center gap-2 text-info tabular-nums" aria-label="词次统计状态">
+                <span v-if="!compact || !searchOpen">“{{ store.applied.keyword || '全文条件' }}” · {{ store.total }} 部文献</span>
+                <div class="flex flex-wrap items-center gap-2 text-info tabular-nums" role="group" aria-label="词次统计状态">
                   <strong>{{ store.totalHits }} 个命中页</strong>
                   <strong v-if="store.totalOccurrences !== null">{{ store.totalOccurrences }} 次关键词出现</strong>
                   <span v-else-if="store.statisticsState === 'running'" role="status">
@@ -341,6 +401,10 @@ onBeforeUnmount(() => {
                   <ContextMenuItem @select="action('read', [doc.id])">打开阅览</ContextMenuItem>
                 </template>
               </CatalogueTable>
+              <div v-if="store.pageSizeError" role="alert" class="flex min-w-0 shrink-0 flex-wrap items-center gap-2 border-t border-border px-4 py-2 text-sm text-destructive">
+                <span class="wrap-anywhere">{{ store.pageSizeError }}</span>
+                <Button size="sm" variant="outline" @click="store.retryPageSize">重试更改每页条数</Button>
+              </div>
               <footer v-if="store.total || (!store.loading && !store.catalogueError)" class="pagination flex shrink-0 flex-wrap items-center justify-between gap-4 border-t border-border px-4 py-2 text-xs text-muted-foreground tabular-nums">
                 <span>{{ startRow }}–{{ endRow }} / {{ store.total }} 部<span v-if="store.loading"> · 正在查询…</span></span>
                 <div class="flex flex-wrap items-center gap-2">
@@ -353,7 +417,7 @@ onBeforeUnmount(() => {
                     type="button"
                     size="sm"
                     variant="ghost"
-                    class="max-w-full"
+                    class="h-auto min-h-8 max-w-full whitespace-normal"
                     :disabled="store.loading || store.selectionLoading || !store.total"
                     @click="store.selectAllResults"
                   >{{ store.selectionLoading ? '正在准备全部目标…' : '选择全部结果（' + store.total + ' 部）' }}</Button>
@@ -413,10 +477,29 @@ onBeforeUnmount(() => {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.catalogue-header { flex: none; }
+.catalogue-header { flex: none; row-gap: 8px; }
+.catalogue-tools:empty { display: none; }
+@container catalogue (min-width: 480px) and (max-width: 847px) {
+  .header-actions:has(.catalogue-tools > *) { width: 100%; }
+  .catalogue-tools { margin-inline-end: auto; }
+}
 @container catalogue (max-width: 479px) {
-  .catalogue-header [data-slot="tabs-list"] { order: 1; width: 100%; }
+  .catalogue-tabs, .normal-results, .catalogue-header, .pagination { gap: 8px; }
+  .catalogue-header [data-slot="tabs-list"] { flex: 1 0 calc(100% - 56px); }
   .catalogue-header [data-slot="tabs-trigger"] { padding-inline: 8px; }
+  .search-results-summary { padding: 8px; }
+  .page-tools { justify-content: space-between; }
+}
+@container catalogue (width < 280px) {
+  .catalogue-header [data-slot="tabs-trigger"] svg { display: none; }
+}
+@container catalogue (width < 224px) {
+  .catalogue-header, .header-actions, .pagination > div { column-gap: 0; }
+  .catalogue-header [data-slot="tabs-list"] { gap: 0; }
+  .pagination > div { justify-content: space-between; width: 100%; }
+  .pagination [data-slot="button"] { white-space: normal; }
+  .pagination > div:not(.page-tools) { font-size: 12px; }
+  .pagination > div:not(.page-tools) [data-slot="button"] { padding-inline: 0; min-width: 48px; }
 }
 .workspace, .results-panel { flex: 1 0 auto; min-height: 0; }
 .empty-state {

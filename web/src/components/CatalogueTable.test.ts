@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { useWorkbenchStore } from '../stores/workbench'
 import CatalogueTable from './CatalogueTable.vue'
+import CatalogueHitPages from './CatalogueHitPages.vue'
 
 let wrapper: VueWrapper
 beforeEach(() => { setActivePinia(createPinia()); const store=useWorkbenchStore();store.draft.keyword='铁路';store.applyDraft();wrapper=mount(CatalogueTable) })
@@ -38,6 +39,27 @@ it('keeps scan-page links independent of row opening', async () => {
   await button.trigger('click')
   expect(wrapper.emitted('openHit')?.[0]).toEqual([1,1])
   expect(wrapper.emitted('expand')).toBeUndefined()
+})
+
+it('opens the actual last page from a long hit strip and keeps one keyboard entry', async () => {
+  const hits = Array.from({ length: 2000 }, (_, i) => ({
+    pageNo: i + 1, label: i === 1999 ? '末卷' : undefined, text: '', snippet: '',
+  }))
+  const strip = mount(CatalogueHitPages, { props: { hits } })
+  try {
+    const first = strip.get('button[tabindex="0"]')
+    await first.trigger('keydown', { key: 'End' })
+    const last = strip.get('[data-hit-index="1999"]')
+    expect(last.attributes('aria-label')).toBe('打开原书 末卷 · 扫描 2000')
+    expect(strip.findAll('button[tabindex="0"]')).toHaveLength(1)
+    expect(strip.findAll('button').length).toBeLessThan(20)
+    await last.trigger('click')
+    expect(strip.emitted('open')).toEqual([[2000]])
+    await last.trigger('keydown', { key: 'Home' })
+    expect(strip.get('button[tabindex="0"]').attributes('data-hit-index')).toBe('0')
+  } finally {
+    strip.unmount()
+  }
 })
 
 it('migrates obsolete group preferences to tables and retains compatible sort extensions', () => {

@@ -27,6 +27,8 @@
 
 ### 全目、筛选与主框架
 
+当前源码已接入[紧凑检索、命中页码和调宽](patterns.md#检索面板与筛选)。操作目标、当前行和页码仍归原工作台，未增加平行分页或选择状态。验证见[工作区复验](../qa.md#workspace-retest)。
+
 - `CatalogueView.vue`、`CatalogueTable.vue`、`CatalogueFilters.vue`、`AppSidebar.vue` 已复用 Tabs、Table、Button、Tooltip、Dialog、ContextMenu、Select、Input、Checkbox；模式、查询、时间轴、结果、批量动作与分页按[正式页面标准](design-system.md#page-standard)组织。
 - 表格只有一个横滚所有者，保留列 ID／宽度、排序／分页、20/50/100、当前行／勾选／范围／阅览分离、跨页选择、拖放与命中快照；出版时间轴仍由原统计与领域刷选控制。向量模式复用筛选和结果表，保留服务／外发提示、覆盖与过期状态。
 - `styles.css`／侧栏共用唯一主题，旧 `--muted` 前景兼容及局部基础重置保留；移除旧选择器前已适配依赖方。布局时约束栏宽，不改写用户偏好。后续加入条目时间和出处定位沿用本体系，不另建整页框架。
@@ -57,6 +59,8 @@
 <a id="reader-migration"></a>
 
 ### 阅读、校对与工作区
+
+当前源码的单面切换由 [App](../../web/src/App.vue) 和 [PanelDock](../../web/src/components/panels/PanelDock.vue) 负责。[阅读会话](../../web/src/components/reader/ReaderSessionPanel.vue)按栏内空间安排翻页、正文操作及命中列表。保留原有 Dockview 实例、草稿和原件映射，未替换分栏内核。
 
 `ReaderSessionPanel.vue`／`ReaderNavigation.vue` 复用 Resizable、Tabs、章节树与分组工具栏；编号预览用 Table，普通编辑／版本核对用 Dialog，移除备注标记／放弃草稿用 AlertDialog。正文、Markdown、CodeMirror 的动态样式限定阅读容器，搜索与个人标记颜色分开。
 

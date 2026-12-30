@@ -1,0 +1,253 @@
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { installReaderLibrary } from '../e2e/reader-fixture'
+import { example, start } from './library-fixture'
+
+const docs = Array.from({ length: 120 }, (_, i) => ({
+  ...example[0]!, id: i + 1, title: '合成交通史料第' + (i + 1) + '册',
+}))
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+async function capture(page: Page, info: TestInfo, name: string) {
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  const overflow = await page.locator('html, .app-shell, .main-area:visible, .reader-toolbar:visible').evaluateAll(
+    nodes => nodes.filter(node => node.scrollWidth - node.clientWidth > 1).map(node => node.className),
+  )
+  expect(overflow).toEqual([])
+  const body = await page.screenshot({ path: info.outputPath(name + '.png'), animations: 'disabled' })
+  await info.attach(name, { body, contentType: 'image/png' })
+}
+
+test('全目 · 换页长失败保留页码、勾选和草稿，检索栏收起也可重试', async ({ page }, info) => {
+  await start(page, 'ready', false, docs, true)
+  const rows = page.locator('tr[data-row-id]')
+  await expect(rows).toHaveCount(50)
+  await button(page, '下一页').click()
+  await expect(rows.first()).toHaveAttribute('data-row-id', '51')
+  await rows.first().getByRole('checkbox').check()
+  await page.getByLabel('全文检索式').fill('尚未提交')
+  await button(page, '收起检索栏').click()
+  await page.evaluate(() => {
+    const api = window.shiliao!.catalogue
+    const query = api.query
+    api.query = async () => {
+      api.query = query
+      throw Error('模拟分页读取失败')
+    }
+  })
+  const size = page.getByRole('combobox', { name: '每页', exact: true })
+  await size.click()
+  await page.getByRole('option', { name: '100', exact: true }).click()
+  const retry = button(page, '重试更改每页条数')
+  await expect(retry).toBeVisible()
+  await expect(size).toHaveText('50')
+  await expect(page.locator('.pagination')).toContainText('51–100 / 120 部')
+  await expect(rows.first().getByRole('checkbox')).toBeChecked()
+  await retry.scrollIntoViewIfNeeded()
+  await capture(page, info, 'catalogue-page-size-error')
+  await retry.click()
+  await expect(rows).toHaveCount(100)
+  await expect(size).toHaveText('100')
+  await expect(page.locator('.pagination')).toContainText('1–100 / 120 部')
+  await expect(retry).toHaveCount(0)
+  await expect(rows.nth(50).getByRole('checkbox')).toBeChecked()
+  await button(page, '展开检索栏').click()
+  await expect(page.getByLabel('全文检索式')).toHaveValue('尚未提交')
+})
+
+test('工作区 · 放大时可在全目与正文往返，缩回保留栏宽和阅读位置', async ({ page }, info) => {
+  await installReaderLibrary(page)
+  await page.goto('/')
+  const query = page.getByLabel('全文检索式')
+  await query.fill('保留检索草稿')
+  await page.locator('tr[data-row-id]').first().getByRole('checkbox').check()
+  await button(page, '显示工作区').click()
+  const dock = page.locator('.panel-dock')
+  const body = dock.locator('.reader-text-context')
+  await expect(body).toContainText('合成章节')
+  await dock.getByRole('button', { name: '下一页', exact: true }).click()
+  await expect(body).toContainText('正式第二页')
+  const divider = page.getByRole('separator', { name: '调整阅览工作区宽度' })
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await expect(divider).toHaveAttribute('aria-valuenow', '420')
+  await divider.press('ArrowLeft')
+  await expect(divider).toHaveAttribute('aria-valuenow', '428')
+  for (const [width, height] of [[800, 520], [640, 416], [598, 388]]) {
+    await page.setViewportSize({ width, height })
+    await expect(divider).toBeVisible()
+    await expect.poll(() => page.locator('main').evaluate(el => el.getBoundingClientRect().width)).toBeGreaterThanOrEqual(208)
+    await expect.poll(() => dock.evaluate(el => el.getBoundingClientRect().width)).toBeGreaterThanOrEqual(320)
+    await capture(page, info, 'workspace-' + width)
+  }
+  for (const [width, height] of [[533, 346], [457, 297], [400, 260]]) {
+    await page.setViewportSize({ width, height })
+    await expect(divider).toHaveCount(0)
+    await expect(button(page, '返回全目')).toBeInViewport()
+    await expect(body).toContainText('正式第二页')
+    await expect(body).toBeInViewport()
+    await capture(page, info, 'workspace-' + width)
+  }
+  await button(page, '返回全目').click()
+  await expect(page.locator('main')).toBeVisible()
+  await expect(button(page, '显示工作区')).toBeFocused()
+  await expect(query).toHaveValue('保留检索草稿')
+  await expect(page.locator('tr[data-row-id]').first().getByRole('checkbox')).toBeChecked()
+  await capture(page, info, 'catalogue-400')
+  await button(page, '显示工作区').click()
+  await expect(body).toContainText('正式第二页')
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await expect(divider).toHaveAttribute('aria-valuenow', '428')
+  await expect(page.getByLabel('主导航')).toBeVisible()
+  await expect(button(page, '收起导航')).toBeVisible()
+  await expect(body).toContainText('正式第二页')
+  await capture(page, info, 'workspace-restored')
+})
+
+test('工作区 · 单面阅览时从任务通知直接回到文献管理', async ({ page }) => {
+  await page.setViewportSize({ width: 533, height: 346 })
+  await start(page, 'ready')
+  await button(page, '显示工作区').click()
+  await expect(button(page, '返回全目')).toBeVisible()
+  await expect(page.locator('main')).toBeHidden()
+  await page.evaluate(() => window.__libraryQa.task('done', { kind: 'ingest', message: '合成导入完成' }))
+  await button(page, '查看任务').click()
+  await expect(page.getByRole('heading', { name: '导入文献', level: 1 })).toBeVisible()
+  await expect(page.locator('.panel-dock')).toBeHidden()
+})
+
+test('工作区 · 表头和分隔条可输入宽度，取消拖动释放指针，标签支持键盘菜单', async ({ page }, info) => {
+  await installReaderLibrary(page)
+  await page.goto('/')
+  await button(page, '显示工作区').click()
+  const dock = page.locator('.panel-dock')
+  await expect(dock.locator('.reader-text-context')).toContainText('合成章节')
+  await button(page, '列与宽度设置').click()
+  const dialog = page.getByRole('dialog', { name: '列设置' })
+  const title = dialog.getByRole('spinbutton', { name: '题名列宽' })
+  await title.fill('274')
+  await title.press('Enter')
+  const width = dialog.getByRole('spinbutton', { name: '阅览工作区宽度' })
+  await width.fill('384')
+  await width.press('Enter')
+  await capture(page, info, 'workspace-widths')
+  await button(page, '关闭列设置').click()
+  const divider = page.getByRole('separator', { name: '调整阅览工作区宽度' })
+  await expect(divider).toHaveAttribute('aria-valuenow', '384')
+  await expect(page.getByRole('separator', { name: '调整题名列宽' })).toHaveAttribute('aria-valuenow', '274')
+  const bounds = (await divider.boundingBox())!
+  const x = bounds.x + bounds.width / 2
+  await page.mouse.move(x, bounds.y + 32)
+  await page.mouse.down()
+  await page.mouse.move(x + 32, bounds.y + 32)
+  await expect(divider).toHaveAttribute('aria-valuenow', '352')
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await page.mouse.move(x + 48, bounds.y + 32)
+  await page.mouse.up()
+  await expect(divider).toHaveAttribute('aria-valuenow', '352')
+  await dock.getByRole('tab').first().press('Shift+F10')
+  await expect(page.getByRole('menuitem', { name: '复制本标签页' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menuitem', { name: '复制本标签页' })).toHaveCount(0)
+})
+
+test('全目 · 固定表头不挡焦点，换页归顶，翻页与调宽不互相干扰', async ({ page }, info) => {
+  await start(page, 'ready', false, docs, true)
+  const view = page.getByTestId('catalogue-scroll')
+  const rows = view.locator('tr[data-row-id]')
+  await expect(rows).toHaveCount(50)
+  const grip = page.getByRole('separator', { name: '调整题名列宽' })
+  await grip.press('ArrowRight')
+  await expect(grip).toHaveAttribute('aria-valuenow', '258')
+  await rows.nth(20).focus()
+  await view.evaluate(el => {
+    const first = el.querySelector('tr[data-row-id]')!.getBoundingClientRect()
+    const target = el.querySelector('tr[data-row-id="21"]')!.getBoundingClientRect()
+    el.scrollTop = target.top - first.top
+  })
+  await page.keyboard.press('ArrowUp')
+  await expect(rows.nth(19)).toBeFocused()
+  await expect.poll(() => view.evaluate(el => {
+    const row = el.querySelector('tr[data-row-id="20"]')!.getBoundingClientRect()
+    return el.querySelector('thead th')!.getBoundingClientRect().bottom - row.top
+  })).toBeLessThanOrEqual(1)
+  await capture(page, info, 'catalogue-keyboard')
+  await view.evaluate(el => { el.scrollTop = el.scrollHeight; el.scrollLeft = 32 })
+  await button(page, '刷新全目').click()
+  await expect(view).toHaveAttribute('aria-busy', 'false')
+  expect(await view.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+  const left = await view.evaluate(el => el.scrollLeft)
+  await button(page, '下一页').click()
+  await expect(rows.first()).toHaveAttribute('data-row-id', '51')
+  await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(0)
+  expect(await view.evaluate(el => el.scrollLeft)).toBe(left)
+  await capture(page, info, 'catalogue-next-page')
+})
+
+test('全目 · 长命中页保留原书页码，一个 Tab 入口可到达首尾', async ({ page }, info) => {
+  await installReaderLibrary(page)
+  await page.goto('/')
+  await expect(page.locator('tr[data-row-id]')).toHaveCount(1)
+  await page.evaluate(() => {
+    const api = window.shiliao!.catalogue
+    const query = api.query
+    api.query = async (...args) => {
+      const result = await query(...args)
+      const pages = Array.from({ length: 2000 }, (_, i) => i + 1)
+      result.rows[0]!.pages = pages.length
+      result.totalHits = pages.length
+      result.hits['1'] = { pages, labels: { '2000': '末卷' }, snippet: '合成全文', segments: [] }
+      return result
+    }
+  })
+  const query = page.getByLabel('全文检索式')
+  await query.fill('合成')
+  await query.press('Enter')
+  const strip = page.locator('.hit-pages')
+  await expect(strip.locator('button[tabindex="0"]')).toHaveCount(1)
+  await strip.getByRole('button', { name: '打开扫描 1', exact: true }).press('End')
+  const last = button(page, '打开原书 末卷 · 扫描 2000')
+  await expect(last).toBeFocused()
+  await expect(last).toBeInViewport()
+  expect(await strip.locator('button').count()).toBeLessThan(20)
+  await capture(page, info, 'catalogue-last-hit')
+  await last.press('ArrowLeft')
+  await expect(button(page, '打开扫描 1999')).toBeFocused()
+  await page.keyboard.press('Home')
+  await expect(button(page, '打开扫描 1')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(strip.locator(':focus')).toHaveCount(0)
+})
+
+test('分栏检索 · 首条结果可见，短窗口可从命中列表定位后返回正文', async ({ page }, info) => {
+  await installReaderLibrary(page)
+  await page.goto('/')
+  const query = page.getByLabel('全文检索式')
+  await query.fill('正式')
+  await query.press('Enter')
+  await button(page, '打开扫描 2').click()
+  const dock = page.locator('.panel-dock')
+  await button(page, '展开命中段落列表').click()
+  await expect(dock.locator('.hit-section-button')).toHaveCount(3)
+  await page.setViewportSize({ width: 911, height: 512 })
+  await expect(button(page, '检索选项')).toBeVisible()
+  await query.press('Enter')
+  const title = page.locator('tr[data-row-id] .title-cell strong').first()
+  await expect(title).toBeInViewport()
+  await expect.poll(() => title.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(513)
+  await expect.poll(() => dock.locator('.reader-toolbar').evaluate(el => el.clientHeight)).toBeLessThanOrEqual(90)
+  await capture(page, info, 'catalogue-reader-911')
+  await page.setViewportSize({ width: 400, height: 260 })
+  await expect(dock.locator('.reader-text-context')).toBeInViewport()
+  await button(page, '查看命中列表').click()
+  const list = dock.locator('.hit-section-list')
+  await expect(list).toBeInViewport()
+  await expect.poll(() => list.evaluate(el => el.clientHeight)).toBeGreaterThan(80)
+  await capture(page, info, 'reader-short-hits')
+  await list.locator('.hit-section-button').nth(1).click()
+  await expect(dock.getByLabel('扫描页序号', { exact: true })).toHaveValue('3')
+  await expect(dock.locator('.reader-text-context')).toContainText('正式第三页')
+  await expect(dock.locator('.reader-text-context')).toBeInViewport()
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await expect(list).toBeVisible()
+  await expect(query).toHaveValue('正式')
+  await expect(button(page, '收起命中段落列表')).toBeVisible()
+})

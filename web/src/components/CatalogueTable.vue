@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { ArrowDown, ArrowUp, GripVertical } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useCatalogueOverlay } from './useCatalogueOverlay'
+import { resizeWithKeys, useHorizontalResize } from './useHorizontalResize'
 import StatusDot from './StatusDot.vue'
+import CatalogueHitPages from './CatalogueHitPages.vue'
 import { queryTextTerms, vectorCoverageState, vectorCoverageDescription, type ColumnDefinition, type DemoDocument } from '../domain/catalogue'
 import { useWorkbenchStore } from '../stores/workbench'
 import { beginDocumentDrag, endWorkspaceDrag } from '../workspaceDrag'
 import type { EditionHit } from '../catalogueAdmin'
-import { pageCaption } from '../searchResults'
 
 const emit = defineEmits<{ expand: [id: number]; openHit: [id: number, page: number]; edition: [doc: DemoDocument, hit: EditionHit]; context: [event: MouseEvent, doc: DemoDocument] }>()
 const store = useWorkbenchStore()
@@ -26,6 +27,13 @@ const occurrencePlaceholder = computed(() => {
 })
 const table = ref<InstanceType<typeof Table>>()
 const scrollHost = computed(() => table.value?.scrollHost)
+const columnDrag = useHorizontalResize()
+watch([() => store.pageIndex, () => store.pageSize, () => store.queryRevision], () => {
+  if (scrollHost.value) scrollHost.value.scrollTop = 0
+}, { flush: 'post' })
+watch(() => store.loading, loading => {
+  if (loading) columnDrag.cancel()
+})
 const overlay = useCatalogueOverlay()
 const target = shallowRef<{ doc: DemoDocument; row: HTMLElement }>()
 const numeric = new Set(['year', 'pages', 'hits', 'occurrences', 'id'])
@@ -67,19 +75,30 @@ function itemTimeTitle(doc: DemoDocument) {
   return `${t.rawText}（${span}，${cal}）`
 }
 function keydown(event: KeyboardEvent, doc: DemoDocument, row: number) {
-  if (event.target !== event.currentTarget) return
+  if (store.loading || event.target !== event.currentTarget) return
   if (event.key === ' ') { event.preventDefault(); store.toggleChecked(doc.id, row, event.shiftKey) }
   else if (event.key === 'Enter') { event.preventDefault(); emit('expand', doc.id) }
   else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault(); const next = Math.max(0, Math.min(store.pageRows.length - 1, row + (event.key === 'ArrowDown' ? 1 : -1)))
-    store.activate(store.pageRows[next].id); void nextTick(() => document.querySelector<HTMLElement>(`[data-row-id="${store.pageRows[next].id}"]`)?.focus())
+    const id = store.pageRows[next].id
+    store.activate(id)
+    void nextTick(() => scrollHost.value?.querySelector<HTMLElement>(`[data-row-id="${id}"]`)?.focus())
   }
 }
-function startResize(event: MouseEvent, column: ColumnDefinition) {
-  event.preventDefault(); const start = event.clientX; const width = store.preferences.columnWidths[column.key] ?? column.width
-  const move = (moveEvent: MouseEvent) => store.updateColumnWidth(column.key, width + moveEvent.clientX - start)
-  const stop = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', stop) }
-  window.addEventListener('mousemove', move); window.addEventListener('mouseup', stop, { once: true })
+function revealRow(event: FocusEvent) {
+  const host = scrollHost.value
+  const row = event.target instanceof Element ? event.target.closest('tr[data-row-id]') : null
+  const header = host?.querySelector('thead th')
+  if (!row || !host || !header) return
+  const overlap = header.getBoundingClientRect().bottom - row.getBoundingClientRect().top
+  if (overlap > 0) host.scrollTop -= Math.ceil(overlap)
+}
+function columnWidth(column: ColumnDefinition) {
+  return store.preferences.columnWidths[column.key] ?? column.width
+}
+function startResize(event: PointerEvent, column: ColumnDefinition) {
+  const width = columnWidth(column)
+  columnDrag.start(event, delta => store.updateColumnWidth(column.key, width + delta))
 }
 function dragDocument(event: DragEvent, doc: DemoDocument) {
   if ((event.target as Element).closest('input,button,select,.resize-handle')) { event.preventDefault(); return }
@@ -99,6 +118,7 @@ defineExpose({ getScroll: () => ({ top: scrollHost.value?.scrollTop ?? 0, left: 
       :container-attrs="{
         class: ['table-wrap web1-table min-h-0 flex-1', { 'catalogue-loading': store.loading }],
         'aria-busy': store.loading,
+        inert: store.loading,
         'data-testid': 'catalogue-scroll',
       }"
     >
@@ -106,7 +126,7 @@ defineExpose({ getScroll: () => ({ top: scrollHost.value?.scrollTop ?? 0, left: 
         <col
           v-for="column in store.visibleColumns"
           :key="column.key"
-          :style="{ width: (store.preferences.columnWidths[column.key] ?? column.width) + 'px' }"
+          :style="{ width: columnWidth(column) + 'px' }"
         />
       </colgroup>
       <TableHeader>
@@ -114,7 +134,7 @@ defineExpose({ getScroll: () => ({ top: scrollHost.value?.scrollTop ?? 0, left: 
           <TableHead
             v-for="column in store.visibleColumns"
             :key="column.key"
-            class="sticky top-0 z-10 border-b border-border bg-muted px-2"
+            class="sticky top-0 z-10 border-b border-border bg-muted pl-2 pr-4"
             :aria-sort="column.sortKey && store.preferences.sortKey === column.sortKey ? store.preferences.descending ? 'descending' : 'ascending' : undefined"
             :class="{ 'check-col text-center': column.key === 'checked', sortable: column.sortKey, 'text-right': numeric.has(column.key) }"
           >
@@ -146,15 +166,24 @@ defineExpose({ getScroll: () => ({ top: scrollHost.value?.scrollTop ?? 0, left: 
             <span
               v-if="column.key !== 'checked'"
               class="resize-handle"
+              role="separator"
+              tabindex="0"
+              aria-orientation="vertical"
+              :aria-label="'调整' + column.label + '列宽'"
+              :aria-valuenow="columnWidth(column)"
+              :aria-valuemin="column.minWidth"
+              :aria-valuemax="600"
+              :aria-valuetext="columnWidth(column) + ' 像素'"
               :title="'拖动调整' + column.label + '列宽'"
-              @mousedown="startResize($event, column)"
+              @pointerdown="startResize($event, column)"
+              @keydown="resizeWithKeys($event, columnWidth(column), column.minWidth, 600, 1, width => store.updateColumnWidth(column.key, width))"
             ><GripVertical class="size-4" aria-hidden="true" /></span>
           </TableHead>
         </TableRow>
       </TableHeader>
       <!-- One anchor per menu. Concurrent row anchors compete when the target changes. -->
       <ContextMenuTrigger as-child>
-        <TableBody @contextmenu.self.prevent>
+        <TableBody @contextmenu.self.prevent @focusin="revealRow">
           <TableRow
             v-for="(doc, row) in store.pageRows"
             :key="doc.id"
@@ -189,8 +218,8 @@ defineExpose({ getScroll: () => ({ top: scrollHost.value?.scrollTop ?? 0, left: 
               />
               <template v-else-if="column.key === 'title'">
                 <strong class="block truncate font-medium" :title="doc.title">{{ doc.title }}</strong>
-                <small class="block truncate text-xs text-muted-foreground" :title="'文献 #' + doc.id + ' · ' + doc.type">
-                  #{{ String(doc.id).padStart(4, '0') }} · {{ doc.type }}
+                <small class="block truncate text-xs text-muted-foreground" :title="'文献 #' + doc.id + (doc.type ? ' · ' + doc.type : '')">
+                  #{{ String(doc.id).padStart(4, '0') }}<template v-if="doc.type"> · {{ doc.type }}</template>
                 </small>
               </template>
               <strong v-else-if="column.key === 'hits'" class="hit-total text-info">
@@ -199,7 +228,7 @@ defineExpose({ getScroll: () => ({ top: scrollHost.value?.scrollTop ?? 0, left: 
               <strong v-else-if="column.key === 'occurrences'" class="occurrence-total" :title="store.occurrenceDescription(doc.id)">
                 {{ store.occurrenceCount(doc.id) ?? occurrencePlaceholder }}
               </strong>
-              <div v-else-if="column.key === 'hitPages' && doc.versionHits?.length" class="hit-pages flex gap-2 overflow-x-scroll" aria-label="分版命中">
+              <div v-else-if="column.key === 'hitPages' && doc.versionHits?.length" class="hit-pages flex gap-2 overflow-x-scroll" role="group" aria-label="分版命中">
                 <Button
                   v-for="hit in doc.versionHits"
                   :key="hit.version"
@@ -210,18 +239,12 @@ defineExpose({ getScroll: () => ({ top: scrollHost.value?.scrollTop ?? 0, left: 
                   @dblclick.stop
                 >{{ hit.name }} · {{ hit.hitPages }} 页 · {{ hit.count }} 次</Button>
               </div>
-              <div v-else-if="column.key === 'hitPages'" class="hit-pages flex gap-2 overflow-x-scroll" aria-label="命中页列表">
-                <Button
-                  v-for="hit in store.hitMap.get(doc.id) || []"
-                  :key="hit.pageNo"
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  :aria-label="'打开' + pageCaption(hit.pageNo, hit.label)"
-                  @click.stop="emit('openHit', doc.id, hit.pageNo)"
-                  @dblclick.stop
-                >{{ hit.label || 'p.' + hit.pageNo + '*' }}</Button>
-              </div>
+              <CatalogueHitPages
+                v-else-if="column.key === 'hitPages'"
+                :key="store.queryRevision"
+                :hits="store.hitMap.get(doc.id) || []"
+                @open="emit('openHit', doc.id, $event)"
+              />
               <span v-else-if="column.key === 'hitSnippet'" class="hit-snippet line-clamp-2 break-words">
                 <template v-if="store.hitPreviews.get(doc.id)?.[0]">{{ doc.versionHits?.[0]?.name ?? '扫描' }} {{ store.hitPreviews.get(doc.id)![0].pageNo }}：</template>
                 <template
@@ -257,12 +280,17 @@ defineExpose({ getScroll: () => ({ top: scrollHost.value?.scrollTop ?? 0, left: 
   top: 8px;
   display: grid;
   place-content: center;
-  width: 8px;
+  width: 16px;
   height: 32px;
   cursor: col-resize;
-  color: var(--border-strong);
+  touch-action: none;
+  color: var(--input);
 }
-.resize-handle:hover { color: var(--primary); }
+.resize-handle:is(:hover, :focus-visible) { color: var(--ring); background: var(--info-soft); }
+.catalogue-data tr[data-row-id]:focus-visible { outline-offset: -2px; }
+@container catalogue (width < 360px) {
+  .title-cell > strong, .title-cell > small { max-width: calc(100cqi - 88px); }
+}
 .current { background: var(--info-soft); }
 .checked {
   background: var(--accent);

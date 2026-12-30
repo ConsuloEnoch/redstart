@@ -7,7 +7,7 @@ const store = useWorkbenchStore()
 </script>
 
 <template>
-  <div class="applied-filters flex min-w-0 flex-wrap items-center gap-2 text-xs leading-6" aria-label="已应用条件">
+  <div class="applied-filters flex min-w-0 flex-wrap items-center gap-2 text-xs leading-6" role="group" aria-label="已应用条件">
     <span v-if="store.scopeIds === null" class="scope-chip text-muted-foreground">范围：全部文献</span>
     <Button v-else class="scope-active" type="button" variant="secondary" size="sm" @click="store.cancelScope">
       <LockKeyhole class="size-4" aria-hidden="true" />

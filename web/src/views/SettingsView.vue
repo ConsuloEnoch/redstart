@@ -172,6 +172,7 @@ const zoteroConnected = () => Boolean(zoteroStatus.value?.connected)
                 每页文献
                 <Select
                   :model-value="store.pageSize"
+                  :disabled="store.loading"
                   @update:model-value="store.setPageSize(Number($event) as 20 | 50 | 100)"
                   @update:open="overlay('settings-page-size', $event)"
                 >
@@ -181,6 +182,10 @@ const zoteroConnected = () => Boolean(zoteroStatus.value?.connected)
                   </SelectContent>
                 </Select>
               </label>
+              <div v-if="store.pageSizeError" role="alert" class="grid min-w-0 justify-items-start gap-2 text-sm text-destructive">
+                <span class="wrap-anywhere">{{ store.pageSizeError }}</span>
+                <Button size="sm" variant="outline" @click="store.retryPageSize">重试更改每页条数</Button>
+              </div>
               <Alert v-if="warning" variant="destructive">
                 <AlertCircle aria-hidden="true" /><AlertDescription>{{ warning }}</AlertDescription>
               </Alert>

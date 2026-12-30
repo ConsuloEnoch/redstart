@@ -82,7 +82,7 @@ onBeforeUnmount(() => suppressNativeViews(false, reason))
             <Button
               variant="ghost"
               size="icon-sm"
-              class="reader-tab-button"
+              class="reader-tab-button reader-tab-pin"
               :aria-label="tab.pinned ? '取消固定标签页' : '固定标签页'"
               :aria-pressed="tab.pinned"
               @pointerdown.stop
@@ -146,17 +146,28 @@ onBeforeUnmount(() => suppressNativeViews(false, reason))
   height: 40px;
   font-size: 14px;
   line-height: 24px;
-  min-width: 120px;
-  max-width: clamp(144px, 100cqi - 152px, 320px);
+  min-width: 176px;
+  max-width: clamp(176px, 100cqi - 192px, 320px);
   padding: 0 8px;
   border: 0;
   background: transparent;
 }
 .reader-dock-title {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+@container (width < 392px) {
+  .reader-dock-tab > svg { display: none; }
+  .reader-dock-tab {
+    min-width: 120px;
+    max-width: clamp(120px, 100cqi - 192px, 176px);
+    padding-inline: 0;
+  }
+  /* Keep the middle of short tabs available for activation and dragging. */
+  .reader-tab-pin { order: -1; }
 }
 .reader-dock-tab.preview .reader-dock-title {
   font-style: italic;

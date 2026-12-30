@@ -7,7 +7,14 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { publicationDistribution } from '../domain/timeline'
 import { useWorkbenchStore } from '../stores/workbench'
 
+const props = defineProps<{ compact?: boolean }>()
 const store = useWorkbenchStore()
+const compactOpen = ref(false)
+const expanded = computed(() => props.compact ? compactOpen.value : store.preferences.timelineOpen !== false)
+function toggleTimeline() {
+  if (props.compact) compactOpen.value = !compactOpen.value
+  else store.preferences.timelineOpen = !expanded.value
+}
 const distribution = computed(() => publicationDistribution(store.publicationDocuments))
 const from = ref(0); const to = ref(0)
 const chartHost = ref<HTMLElement | null>(null); const chartWidth = ref(950)
@@ -82,14 +89,14 @@ function brush(event: PointerEvent, mode: 'new' | 'from' | 'to' | 'window' = 'ne
         class="timeline-toggle max-w-full"
         size="sm"
         variant="ghost"
-        :aria-expanded="store.preferences.timelineOpen !== false"
-        @click="store.preferences.timelineOpen = store.preferences.timelineOpen === false"
+        :aria-expanded="expanded"
+        @click="toggleTimeline"
       >
-        <strong class="font-semibold">搜索结果</strong>
+        <strong class="font-semibold">{{ compact ? '结果' : '搜索结果' }}</strong>
         <span class="tabular-nums text-muted-foreground">{{ store.total }} 部文献</span>
-        <component :is="store.preferences.timelineOpen === false ? ChevronDown : ChevronUp" class="size-4" aria-hidden="true" />
+        <component :is="expanded ? ChevronUp : ChevronDown" class="size-4" aria-hidden="true" />
       </Button>
-      <div class="flex min-w-0 flex-wrap items-center gap-4">
+      <div v-if="expanded || store.applied.unknownYearOnly || (!compact && known)" class="flex min-w-0 flex-wrap items-center gap-2">
         <label class="unknown-year-toggle flex items-center gap-2 text-xs leading-6 text-muted-foreground">
           <Checkbox
             :model-value="Boolean(store.applied.unknownYearOnly)"
@@ -97,8 +104,8 @@ function brush(event: PointerEvent, mode: 'new' | 'from' | 'to' | 'window' = 'ne
           />
           仅看出版时间不详（{{ distribution.unknown }} 部）
         </label>
-        <div v-if="store.preferences.timelineOpen !== false" class="timeline-range flex items-center gap-2 text-xs tabular-nums text-muted-foreground">
-          <span>出版年份 {{ known ? from : '—' }} — {{ known ? to : '—' }}</span>
+        <div v-if="expanded && (known || store.applied.pubFrom || store.applied.pubTo)" class="timeline-range flex min-w-0 flex-wrap items-center gap-2 text-xs tabular-nums text-muted-foreground">
+          <span>出版年份 {{ known ? from : store.applied.pubFrom || '不限' }} — {{ known ? to : store.applied.pubTo || '不限' }}</span>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger as-child>
@@ -112,8 +119,8 @@ function brush(event: PointerEvent, mode: 'new' | 'from' | 'to' | 'window' = 'ne
         </div>
       </div>
     </header>
-    <div v-if="store.preferences.timelineOpen !== false" ref="chartHost" class="timeline-body mt-2 min-w-0">
-      <svg v-if="known" class="timeline-chart" :viewBox="`0 0 ${chartWidth} 165`" preserveAspectRatio="none" role="group" aria-label="当前查询文献的出版年份分布；拖动选择年份区间" @pointerdown="brush">
+    <div v-if="expanded && known" ref="chartHost" class="timeline-body mt-2 min-w-0">
+      <svg class="timeline-chart" :viewBox="`0 0 ${chartWidth} 165`" preserveAspectRatio="none" role="group" aria-label="当前查询文献的出版年份分布；拖动选择年份区间" @pointerdown="brush">
         <g v-for="fraction in gridFractions" :key="fraction"><line :x1="startX" :x2="startX + plotWidth" :y1="baseline - fraction * plotHeight" :y2="baseline - fraction * plotHeight" class="chart-grid" /><text :x="startX - 8" :y="baseline - fraction * plotHeight + 4" text-anchor="end">{{ Math.ceil(distribution.peak * fraction) }}</text></g>
         <rect :x="selectedX" y="12" :width="selectedWidth" :height="plotHeight + 2" class="year-selection" />
         <rect v-for="bucket in distribution.buckets" :key="bucket.year" :data-year="bucket.year" :x="x(bucket.year)+(step-barWidth)/2" :y="baseline - height(bucket.count)" :width="barWidth" :height="height(bucket.count)" class="year-bar" :class="{ muted: store.applied.unknownYearOnly || bucket.year < from || bucket.year > to }"><title>{{ bucket.year }} 年：{{ bucket.count }} 部文献</title></rect>
@@ -124,7 +131,6 @@ function brush(event: PointerEvent, mode: 'new' | 'from' | 'to' | 'window' = 'ne
         <rect :x="selectedX - 3" y="136" width="7" height="20" class="overview-handle" role="slider" aria-label="出版年份起点" :tabindex="store.applied.unknownYearOnly ? -1 : 0" :aria-valuemin="distribution.min" :aria-valuemax="to" :aria-valuenow="from" :aria-disabled="Boolean(store.applied.unknownYearOnly)" @keydown="keyRange($event, 'from')" @pointerdown.stop="brush($event, 'from')" />
         <rect :x="selectedX + selectedWidth - 4" y="136" width="7" height="20" class="overview-handle" role="slider" aria-label="出版年份终点" :tabindex="store.applied.unknownYearOnly ? -1 : 0" :aria-valuemin="from" :aria-valuemax="distribution.max" :aria-valuenow="to" :aria-disabled="Boolean(store.applied.unknownYearOnly)" @keydown="keyRange($event, 'to')" @pointerdown.stop="brush($event, 'to')" />
       </svg>
-      <p v-else class="timeline-empty">当前查询没有已知出版年份。</p>
     </div>
   </section>
 </template>
@@ -148,7 +154,6 @@ function brush(event: PointerEvent, mode: 'new' | 'from' | 'to' | 'window' = 'ne
 .overview-selection { fill: var(--chart-range); stroke: var(--chart-1); cursor: grab; }
 .overview-handle { fill: var(--chart-1); cursor: ew-resize; }
 .overview-handle:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.timeline-empty { margin: 8px 0; color: var(--muted-foreground); }
 @container catalogue (max-width: 639px) {
   .timeline-toggle { flex-wrap: wrap; height: auto; min-height: 32px; }
 }

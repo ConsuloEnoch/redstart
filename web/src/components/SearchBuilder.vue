@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Plus, Search, SlidersHorizontal, X } from '@lucide/vue'
-import { computed } from 'vue'
+import { ChevronDown, Plus, Search, SlidersHorizontal, X } from '@lucide/vue'
+import { computed, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -13,6 +13,8 @@ import { useCatalogueOverlay } from './useCatalogueOverlay'
 import type { Condition, FieldKey, Junction, Operator } from '../domain/catalogue'
 
 const store = useWorkbenchStore()
+defineProps<{ compact?: boolean }>()
+const optionsOpen = ref(false)
 const overlay = useCatalogueOverlay()
 const operators = ['contains', 'eq', 'prefix', 'not'] as const
 const rows = computed<Condition[]>(() => [
@@ -55,7 +57,7 @@ function invalid(row: Condition) {
         v-for="(row, index) in rows"
         :key="row.id"
         class="query-row grid min-w-0 items-center gap-2"
-        :class="index ? 'condition-query' : 'primary-query'"
+        :class="index ? 'condition-query' : ['primary-query', { 'quick-query': compact && !optionsOpen }]"
       >
         <Select
           v-if="index"
@@ -71,6 +73,7 @@ function invalid(row: Condition) {
           </SelectContent>
         </Select>
         <Select
+          v-if="index || !compact || optionsOpen"
           :model-value="row.field"
           @update:open="overlay(row.id + '-field', $event)"
           @update:model-value="update(row, { field: $event as FieldKey })"
@@ -95,6 +98,7 @@ function invalid(row: Condition) {
           @update:model-value="update(row, { value: String($event) })"
         />
         <Select
+          v-if="index || !compact || optionsOpen"
           :model-value="row.op"
           @update:open="overlay(row.id + '-op', $event)"
           @update:model-value="update(row, { op: $event as Operator })"
@@ -127,7 +131,18 @@ function invalid(row: Condition) {
           <TooltipContent>移除本行条件</TooltipContent>
         </Tooltip>
       </div>
-      <div class="query-tools flex min-w-0 flex-wrap items-center gap-2">
+      <div v-if="compact" class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <Button
+          type="button" size="sm" variant="ghost" aria-label="检索选项"
+          :aria-expanded="optionsOpen" aria-controls="query-tools" @click="optionsOpen = !optionsOpen"
+        >
+          {{ optionsOpen ? '收起选项' : fieldLabels[rows[0].field] + ' · ' + operatorLabels[rows[0].op] }}
+          <ChevronDown class="size-4" :class="{ 'rotate-180': optionsOpen }" aria-hidden="true" />
+        </Button>
+        <span v-if="store.draftDirty" class="draft-inline text-xs text-muted-foreground">条件已修改，尚未应用</span>
+        <AppliedFilters v-if="store.scopeIds === null && !store.appliedChips.length" />
+      </div>
+      <div v-show="!compact || optionsOpen" id="query-tools" class="query-tools flex min-w-0 flex-wrap items-center gap-2">
         <Button class="add-condition" type="button" size="sm" variant="outline" @click="addCondition">
           <Plus class="size-4" aria-hidden="true" />添加条件
         </Button>
@@ -162,8 +177,8 @@ function invalid(row: Condition) {
           size="sm"
           @click="store.resetQuery"
         >清空条件</Button>
-        <span v-if="store.draftDirty" class="draft-inline text-xs text-muted-foreground">条件已修改，尚未应用</span>
-        <AppliedFilters v-if="store.scopeIds === null && !store.appliedChips.length" class="ml-auto" />
+        <span v-if="!compact && store.draftDirty" class="draft-inline text-xs text-muted-foreground">条件已修改，尚未应用</span>
+        <AppliedFilters v-if="!compact && store.scopeIds === null && !store.appliedChips.length" class="ml-auto" />
       </div>
       <CatalogueFilters
         v-if="store.advancedOpen"
@@ -180,14 +195,26 @@ function invalid(row: Condition) {
 <style scoped>
 .search-builder { container: search-form / inline-size; }
 .query-row { grid-template-columns: minmax(0, 1fr); }
-@container search-form (min-width: 360px) and (max-width: 639px) {
+@container catalogue (width < 480px) {
+  .search-builder { gap: 8px; }
+}
+@container search-form (min-width: 176px) and (max-width: 359px) {
+  .primary-query { grid-template-columns: 88px minmax(0, 1fr); }
+  .primary-query [data-slot="select-trigger"], .query-input, .search-submit { padding-inline: 8px; }
+}
+@container search-form (min-width: 360px) and (max-width: 543px) {
   .query-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .primary-query { grid-template-columns: 128px minmax(0, 1fr); }
   .condition-query .query-input { grid-column: 1 / -1; }
   .remove-condition { justify-self: end; }
 }
-@container search-form (min-width: 640px) {
+@container search-form (min-width: 544px) {
   .primary-query { grid-template-columns: 120px minmax(0, 1fr) 128px 112px; }
   .condition-query { grid-template-columns: 96px 120px minmax(0, 1fr) 128px 40px; }
+}
+.primary-query.quick-query { grid-template-columns: minmax(0, 1fr) auto; }
+.quick-query .search-submit, .quick-query .query-input { padding-inline: 8px; }
+@container search-form (width < 224px) {
+  .quick-query .search-submit svg { display: none; }
 }
 </style>

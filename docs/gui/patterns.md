@@ -156,6 +156,8 @@ const emit = defineEmits<{ refresh: [] }>()
 
 [全目](../../web/src/views/CatalogueView.vue)用 Tabs 管理模式，搜索条件和结果共用内容宽度。[普通检索](../../web/src/components/SearchBuilder.vue)向 [CatalogueFilters](../../web/src/components/CatalogueFilters.vue) 传入草稿，只在提交时应用。[向量检索](../../web/src/components/VectorSearchWorkspace.vue)把同一组件的修改交给原向量 store。共享的是著录字段、年份控件及换列方式，两个模式不共享查询结果。父容器声明 `search-form`，起止年份组再按自身宽度排布。检查示例见[页面场景](../../web/design-e2e/pages.spec.ts)与[向量结果](../../web/design-e2e/vector.spec.ts)。
 
+紧凑检索由 [CatalogueView](../../web/src/views/CatalogueView.vue) 读取主内容净宽，交给检索表单与[出版分布](../../web/src/components/PublicationTimeline.vue)。紧凑态只控制收展，检索草稿、勾选与分页仍由同一 store 管理。[命中页码](../../web/src/components/CatalogueHitPages.vue)复用横向滚动和 Button，长行只挂载邻近页码并保留键盘焦点。表头与工作区共享[调宽手势](../../web/src/components/useHorizontalResize.ts)，直接输入复用[列设置](../../web/src/components/ColumnsMenu.vue)。[窗口适配标准](design-system.md#workspace-layout) · [工作区合成用例](../../web/design-e2e/workspace.spec.ts)
+
 向量结果使用单列 Table。每条[结果行](../../web/src/components/VectorResultRow.vue)持有文献与排名信息，[片段内容](../../web/src/components/VectorPassageContent.vue)复用出处、阅读与收展动作。[行内预览](../../web/src/components/VectorInlinePreview.vue)跟随当前片段读取本机正文，复用阅读器的页面缓存。片段切换、扩读边界和定位目标见[向量检索模式](../behavior.md#向量检索模式)。
 
 ## P2. 导入与任务布局

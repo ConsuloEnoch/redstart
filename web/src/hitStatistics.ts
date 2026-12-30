@@ -51,7 +51,7 @@ export interface HitSection {
   range:TextRange; snippet:string; segments:Array<{text:string;hit:boolean}>
 }
 export interface SectionResponse extends HitStatistics { rows:HitSection[]; offset:number; nextOffset:number; total:number }
-export interface OccurrenceResponse extends HitStatistics {rows:Array<{range:TextRange;term:string;index:number}>;offset:number;nextOffset:number;total:number;pageNo:number;pageId:number;textVersion:string;unitId:string}
+export interface OccurrenceResponse extends HitStatistics {rows:Array<{range:TextRange;term:string;index:number}>;offset:number;nextOffset:number;total:number;pageNo:number;pageId:number;pageUuid?:string;textVersion:string;unitId:string}
 export interface HitJump {page:number;range:TextRange;textVersion:string;unitId:string;index:number}
 export interface StatisticsTarget {
   generation:string; docId:number; documentUuid?:string; libraryUuid?:string; revision?:number; epoch?:string; pages?:number[]

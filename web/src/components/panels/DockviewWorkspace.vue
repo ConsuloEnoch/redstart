@@ -45,6 +45,21 @@ let shouldReveal = false
 const dragReason = 'dockview-workspace-drag'
 const endDrag = () => suppressNativeViews(false, dragReason)
 
+// Keyboard context menus target Dockview's focusable tab, outside the slot
+// containing our Reka trigger. Forward only that case, never a child menu.
+function tabMenu(event: MouseEvent) {
+  const tab = event.target
+  if (!(tab instanceof HTMLElement) || !tab.matches('.dv-tab[role="tab"]')) return
+  const trigger = tab.querySelector<HTMLElement>('.reader-dock-tab')
+  if (!trigger) return
+  event.preventDefault()
+  const bounds = trigger.getBoundingClientRect()
+  trigger.dispatchEvent(new MouseEvent('contextmenu', {
+    bubbles: true, cancelable: true, button: 2,
+    clientX: bounds.left + 8, clientY: bounds.bottom,
+  }))
+}
+
 function revealActiveGroup(view: DockviewApi, element: HTMLElement) {
   const group = view.activeGroup?.element
   if (!group) return
@@ -320,7 +335,7 @@ onBeforeUnmount(() => {
 
 <template>
   <TooltipProvider>
-    <div class="dockview-workspace import-modern" aria-label="多标签阅览工作区">
+    <div class="dockview-workspace import-modern" role="group" aria-label="多标签阅览工作区">
       <p v-if="error" class="reader-workspace-error" role="alert">
         {{ error }}
       </p>
@@ -335,6 +350,7 @@ onBeforeUnmount(() => {
         role="group"
         aria-label="分栏滚动区域"
         tabindex="0"
+        @contextmenu.capture="tabMenu"
       >
       <DockviewVue
         class="reader-dockview"

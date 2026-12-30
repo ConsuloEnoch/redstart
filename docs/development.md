@@ -313,6 +313,8 @@ Word 经官方 Zotero 文书引擎，仅为新建引文一次领取交接，状�
 
 [静态规则](../web/scripts/design/rules.mjs)解析 `web/src` 下的 Vue 模板、CSS、TypeScript 字符串与部分绑定。排除测试、声明文件、独立参考页和引入的 PDF.js 文字层样式。基础库内部可用原生控件，主题文件的变量声明可定义颜色。报告中的匹配是检查线索，需按[规范](gui/design-system.md)判断实际影响。
 
+[全目与阅览工作区回归](../web/design-e2e/workspace.spec.ts)包含页长读取失败与重试、键盘焦点避让表头、分隔条调宽和取消、长命中行、短窗口正文往返及布局恢复。额外的极小视口模拟放大后的内容面积，不能代替 Electron 应用缩放和 Windows 物理 DPI 核对。
+
 | 报告规则 | 识别范围 |
 | --- | --- |
 | `native`、`wrapper`、`icon` | 业务模板里的原生按钮、输入、选择、表格、弹层等，常见平行基础组件命名，显式图标按钮的名称和 TooltipTrigger 祖先 |
