@@ -2,7 +2,19 @@
 
 按提交和构建追溯验证范围。当前使用方法见[项目首页](../../README.md)，当前进度与能力见[项目现状](../status.md)。各次记录中的“当时”“本次”和测试计数只对应其所在里程碑。
 
-[0.7.0 Alpha 2](#desktop-070a2) · [0.6.1](#desktop-061) · [0.7.0 Alpha 1](#desktop-070a1) · [0.6.0](#desktop-060) · [Alpha39](#desktop-alpha39) · [Alpha38](#desktop-alpha38) · [Alpha37](#desktop-alpha37) · [Alpha36](#desktop-alpha36) · [Alpha35](#desktop-alpha35) · [Alpha34](#desktop-alpha34) · [Alpha33](#desktop-alpha33) · [Alpha32](#desktop-alpha32) · [Alpha31 合并候选](#ocr-vector-alpha31) · [片段检索联合验收](#vector-acceptance-v7) · [Alpha29](#desktop-alpha29) · [Alpha28](#desktop-alpha28) · [Alpha27](#desktop-alpha27) · [Alpha26](#desktop-alpha26) · [Alpha25](#desktop-alpha25) · [Alpha24](#desktop-alpha24) · [阶段 6 便携包](#stage6-package) · [六阶段证据](#development-stages) · [Alpha13–23](#windows-builds) · [检索选型](#search-options) · [早期接库](#真实库接入和全目统一10-月-6-日) · [侧边阅览](#侧边阅览工作区2026-10-25) · [正式界面检查](#gui-design-monitor)
+[0.7.0 Alpha 3](#desktop-070a3) · [0.7.0 Alpha 2](#desktop-070a2) · [0.6.1](#desktop-061) · [0.7.0 Alpha 1](#desktop-070a1) · [0.6.0](#desktop-060) · [Alpha39](#desktop-alpha39) · [Alpha38](#desktop-alpha38) · [Alpha37](#desktop-alpha37) · [Alpha36](#desktop-alpha36) · [Alpha35](#desktop-alpha35) · [Alpha34](#desktop-alpha34) · [Alpha33](#desktop-alpha33) · [Alpha32](#desktop-alpha32) · [Alpha31 合并候选](#ocr-vector-alpha31) · [片段检索联合验收](#vector-acceptance-v7) · [Alpha29](#desktop-alpha29) · [Alpha28](#desktop-alpha28) · [Alpha27](#desktop-alpha27) · [Alpha26](#desktop-alpha26) · [Alpha25](#desktop-alpha25) · [Alpha24](#desktop-alpha24) · [阶段 6 便携包](#stage6-package) · [六阶段证据](#development-stages) · [Alpha13–23](#windows-builds) · [检索选型](#search-options) · [早期接库](#真实库接入和全目统一10-月-6-日) · [侧边阅览](#侧边阅览工作区2026-10-25) · [正式界面检查](#gui-design-monitor)
+
+<a id="desktop-070a3"></a>
+
+## 水渠 0.7.0 Alpha 3 便携预发布 · 2026-12-30
+
+[Windows x64 下载及验签](https://github.com/ConsuloEnoch/redstart/releases/tag/v0.7.0-alpha.3) · [变更](../../CHANGELOG.md#v0-7-0a3) · [人工复验](../acceptance.md#workspace-review)
+
+公开标签 `v0.7.0-alpha.3` 指向实际构建提交 [`385eaa65974bb9e9cdf46a841f4ee79ef2416a3d`](https://github.com/ConsuloEnoch/redstart/commit/385eaa65974bb9e9cdf46a841f4ee79ef2416a3d)。本地集成提交 `3f4746b4` 保留原开发历史，公开分支在已有脱敏版本上追加同一组桌面改动。两条历史的提交号不同。构建采用 CPython 3.11.15、Nuitka 4.1.1 和 Electron 44.5.1。资料库结构 19，模型配置格式 3。
+
+- **归档**　`Redstart-0.7.0a3-win32-x64-g385eaa65-20261230224954.zip`，253,513,025 字节。SHA-256 为 `cb3560935d84694795ac235e76fc1ca00379986060e73c6b06a31dff55f858b4`。ZIP 解压后共 502 个文件，核对归档、逐文件摘要、三份微软运行库签名、SBOM、许可、迁移及受限内容检查。
+- **自动验证**　前端类型检查、716 项单测及 352 个文件的静态严格检查通过。公开构建的 `design:verify` 增量回归在 8 组视口通过 536 项，无登记偏差。另核对了检索、分页、调宽、窄栏与校对截图。公开源码的 Python 阅读器、桥接、插件和分发定向测试 90 项通过。解压后以隔离配置验证 CLI、空授权插件及 24 项 Electron 合成回归，覆盖旧库升级、全目、检索、校对、草稿和重启恢复。
+- **签名范围**　本地构建后在草稿中上传，GitHub Actions 核对 SHA-256、ZIP CRC 及构建信息，通过 Sigstore 签署 ZIP，发布前用 GitHub CLI 对签名、发布工作流、标签和源码提交验签。未做 Windows Authenticode 签名。未完成全页面正式标准、干净系统、物理缩放或用户人工验收。
 
 <a id="desktop-070a2"></a>
 
