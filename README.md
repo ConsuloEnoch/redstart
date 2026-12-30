@@ -104,7 +104,7 @@ Pop-Location
 | --- | --- |
 | 使用与配置 | [使用指南](docs/usage.md) · [模型服务](docs/models.md) · [配置示例](examples/model-services/) · [批量导入 Zotero](docs/usage.md#zotero-batch-import) |
 | 自动化与集成 | [CLI 参考](docs/cli.md) · [Codex 插件安装与授权](docs/cli.md#codex-plugin) · [只读 MCP 工具与 Skill](integrations/agent-skill/SKILL.md) |
-| 进度与测试 | [0.7.0 Alpha 3 更新记录](CHANGELOG.md#v0-7-0a3) · [项目现状](docs/status.md) · [更新计划](docs/roadmap.md) · [QA 清单](docs/qa.md) · [人工验收](docs/acceptance.md) |
+| 进度与测试 | [0.7.0 Alpha 3 更新记录](CHANGELOG.md#v0-7-0a3) · [项目现状](docs/status.md) · [更新计划](docs/roadmap.md) · [QA 清单](docs/qa.md) |
 | 开发与协作 | [开发指南](docs/development.md) · [行为约定](docs/behavior.md) · [GUI 规范](docs/gui/README.md) · [协作约定](AGENTS.md) |
 | 构建与发布 | [打包说明](packaging/README.md) · [版本管理](docs/versioning.md) · [发布门禁](RELEASE-CHECKLIST.md) · [历史摘要](docs/archive/README.md) |
 
