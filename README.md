@@ -8,7 +8,7 @@
 
 ![水渠 0.6.1 的全目与阅读工作区。左侧列出命中文献，右侧高亮原文中的检索词。图中为虚构资料。](assets/redstart/search-0.6.1.png)
 
-[下载 Windows x64 便携版](https://github.com/ConsuloEnoch/redstart/releases/tag/v0.7.0-alpha.4)
+**[下载 Windows x64 便携版（ZIP）](https://github.com/ConsuloEnoch/redstart/releases/download/v0.7.0-alpha.4/Redstart-0.7.0a4-win32-x64-g8cfab959-20270101214313.zip)** · [发布说明与在线验签](https://github.com/ConsuloEnoch/redstart/releases/tag/v0.7.0-alpha.4)
 
 **获取源码**　[运行开发版](https://github.com/ConsuloEnoch/redstart#development) · [Codex 插件](https://github.com/ConsuloEnoch/redstart-codex) · [Zotero 桥接](https://github.com/ConsuloEnoch/redstart-zotero)
 
@@ -18,7 +18,7 @@ GitHub 的「Download ZIP」提供源代码。下列双击启动步骤适用于�
 
 > **从旧版升级前，请先用旧程序创建并验证完整快照。** 即使资料库结构相同，旧程序也无法恢复由更高版本创建的快照。
 
-1. **下载并解压**　只需下载发布页中以 `Redstart-` 开头的 Windows ZIP，完整解压到新目录。无需另下签名或校验文件。
+1. **下载并解压**　只需下载上方的 Windows ZIP，完整解压到新目录。无需另下签名或校验文件。
 2. **启动**　从系统托盘退出旧程序，双击新目录里的 `Redstart.exe`。请保留整个程序目录。便携包内含运行环境，无需另装 Python 或 Node.js。可按发布页说明在线验证 ZIP 签名。程序本身没有 Windows 代码签名，系统可能显示未知发布者。
 3. **选择资料库**　首次使用点「新建资料库」，将资料库放在程序目录之外。已有资料库点「打开已有库」。如提示升级，先核对库路径，再点「确认备份并升级」。
 4. **核对版本**　在「帮助 → 关于水渠」查看程序版本。包内 `build-info.json` 记录构建信息，`README-TRIAL.md` 提供校验方法和本次构建说明。日常操作可随时查阅「帮助 → 使用帮助」。

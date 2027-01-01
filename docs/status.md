@@ -6,15 +6,17 @@
 
 **公开源码**　公开仓库最初从开发提交 `13857e8` 导出。自 0.7.0 Alpha 3 起，公开标签直接指向实际构建源码，早期版本仍沿用原项目编号。本仓库使用 `main` 分支，未上传历史构建或本机配置。插件也可单独获取 [Codex 版](https://github.com/ConsuloEnoch/redstart-codex) 和 [Zotero 版](https://github.com/ConsuloEnoch/redstart-zotero)。
 
-**当前 Windows x64 便携试用包为水渠 [0.7.0 Alpha 3](https://github.com/ConsuloEnoch/redstart/releases/tag/v0.7.0-alpha.3)，随附 [Codex 插件 0.4.0](cli.md#codex-plugin)。** 版本源为 `0.7.0a3`。ZIP 已通过 Sigstore 签名验证，应用本身未做 Windows 代码签名。安装后请保留完整目录，重启 Codex 并在新会话使用，原接库配置继续生效。
+**当前 Windows x64 便携试用包为水渠 [0.7.0 Alpha 4](https://github.com/ConsuloEnoch/redstart/releases/download/v0.7.0-alpha.4/Redstart-0.7.0a4-win32-x64-g8cfab959-20270101214313.zip)，随附 [Codex 插件 0.4.0](cli.md#codex-plugin)。** 版本源为 `0.7.0a4`。只需下载一个 ZIP，签名已通过 GitHub 在线验证。应用本身未做 Windows 代码签名。安装后请保留完整目录，重启 Codex 并在新会话使用，原接库配置继续生效。
 
 [大库检索与报刊查期](cli.md#newspaper-search)支持限时检索、分页保护、可选繁简同查、按期号定位相邻记录、精确出版日筛选及空白正文计数。[本地 CSV 校订](cli.md#publication-dates)按明确映射写入，不自动推算日期。插件读取配置时忽略不认识的权限名，已有授权不扩大。[复验与限制](qa.md#cli-agent-003)
 
-**[本次更新](../CHANGELOG.md#v0-7-0a3)**　全目与阅读工作区已修正全选期间改选、词次重试、校对保存、分页和小窗放大时的问题。新增窄栏检索、键盘调宽和长命中页导航，矮窗口可在正文与命中列表间切换。见[使用方法](usage.md#catalogue-workspace)、[问题与复验](qa.md#workspace-retest)及[待人工核对](acceptance.md#workspace-review)。
+**[本次更新](../CHANGELOG.md#v0-7-0a4)**　发布页只提供一份 Windows ZIP，SHA-256 列在发布说明中。桌面功能与 Alpha 3 一致。
+
+**[Alpha 3 桌面更新](../CHANGELOG.md#v0-7-0a3)**　全目与阅读工作区已修正全选期间改选、词次重试、校对保存、分页和小窗放大时的问题。新增窄栏检索、键盘调宽和长命中页导航，矮窗口可在正文与命中列表间切换。见[使用方法](usage.md#catalogue-workspace)、[问题与复验](qa.md#workspace-retest)及[待人工核对](acceptance.md#workspace-review)。
 
 [档案 Agent 接口](cli.md#archive-agent)和[逐件档案建目及补正文](cli.md#archive-import)已随包提供。写入需显式授予 `archive`。Windows 插件已修复首次预检 Excel 总目可能一直等待的问题。独立 MCP 仍只有十个只读工具。[档案验证](qa.md#cli-agent-001) · [源码交互助手](../scripts/archive_batch.py)
 
-[下载与验签](https://github.com/ConsuloEnoch/redstart/releases/tag/v0.7.0-alpha.3) · [构建记录与测试范围](archive/web2.md#desktop-070a3) · [从源码构建](../packaging/README.md)
+[发布说明与在线验签](https://github.com/ConsuloEnoch/redstart/releases/tag/v0.7.0-alpha.4) · [构建记录与测试范围](archive/web2.md#desktop-070a4) · [从源码构建](../packaging/README.md)
 
 资料库结构仍为 19，模型配置格式为 3。换版无需重建索引，回退前请核对[原程序与旧版快照](usage.md#1-建库与打开)。当前版本的[人工验收](acceptance.md#workspace-review)和[正式发行条件](../RELEASE-CHECKLIST.md)尚待完成。
 
@@ -44,10 +46,11 @@
 
 **[Alpha31 合并验收候选](archive/web2.md#ocr-vector-alpha31)**（`0.5.0a31`，`10748b56`）合入[大文件 OCR](#ocr-large-files) 与 Alpha30 片段检索，沿用结构 18 和模型格式 3。上面的百万级数据来自 Alpha30 独立候选 `80d8337f`。两个候选均与下列已交付版本分开记录。
 
-当前试用包对应公开标签 `v0.7.0-alpha.3`，历史标签保留原指向。本地集成分支为 `codex/windows-distribution`，公开主分支为 `main`。可在包内 `build-info.json` 核对程序版本、提交和结构。
+当前试用包对应公开标签 `v0.7.0-alpha.4`，历史标签保留原指向。本地集成分支为 `codex/windows-distribution`，公开主分支为 `main`。可在包内 `build-info.json` 核对程序版本、提交和结构。
 
 | 包 | 对应源码 | 支持的资料库 | 用途 |
 | --- | --- | --- | --- |
+| [0.7.0 Alpha 4 便携版](archive/web2.md#desktop-070a4)，2027-01-01 | `v0.7.0-alpha.4` 指向 `8cfab959` | **19** | 单 ZIP 下载与在线验签。应用无 Windows 代码签名 |
 | [0.7.0 Alpha 3 便携版](archive/web2.md#desktop-070a3)，2026-12-30 | `v0.7.0-alpha.3` 指向 `385eaa65` | **19** | 全目、校对与阅读工作区。ZIP 附 Sigstore 签名，应用未签名 |
 | [0.7.0 Alpha 2 便携版](archive/web2.md#desktop-070a2)，2026-12-30 | `v0.7.0-alpha.2` 指向 `9cfdc413` | **19** | 报刊检索与日期校订、Codex 插件 0.4.0、Zotero 桥接 0.1.2。应用未签名 |
 | [0.6.1 便携试用版](archive/web2.md#desktop-061)，2026-12-28 | `09fb6c2a92783732547f5cc77c54f4c8dee1d443` | **19** | 新版图文说明、Codex 插件 0.2.1 与 Zotero 桥接 0.1.2。已核验两种归档，未签名 |
