@@ -2,13 +2,13 @@
 
 # 水渠（Redstart）
 
-**Windows x64 便携试用版** · [0.7.0 Alpha 3 更新记录](CHANGELOG.md#v0-7-0a3) · [许可协议](LICENSE)
+**Windows x64 便携试用版** · [0.7.0 Alpha 4 更新记录](CHANGELOG.md#v0-7-0a4) · [许可协议](LICENSE)
 
 水渠是一款面向历史研究的本地史料管理与检索工具。把报刊、档案和书籍存入资料库后，可以按关键词、年代或语义查找线索，在同一窗口比读正文和原件，再复制带页码的引用。
 
 ![水渠 0.6.1 的全目与阅读工作区。左侧列出命中文献，右侧高亮原文中的检索词。图中为虚构资料。](assets/redstart/search-0.6.1.png)
 
-[下载 Windows x64 便携包与查看验签步骤](https://github.com/ConsuloEnoch/redstart/releases/tag/v0.7.0-alpha.3)
+[下载 Windows x64 便携版](https://github.com/ConsuloEnoch/redstart/releases/tag/v0.7.0-alpha.4)
 
 **获取源码**　[运行开发版](https://github.com/ConsuloEnoch/redstart#development) · [Codex 插件](https://github.com/ConsuloEnoch/redstart-codex) · [Zotero 桥接](https://github.com/ConsuloEnoch/redstart-zotero)
 
@@ -18,8 +18,8 @@ GitHub 的「Download ZIP」提供源代码。下列双击启动步骤适用于�
 
 > **从旧版升级前，请先用旧程序创建并验证完整快照。** 即使资料库结构相同，旧程序也无法恢复由更高版本创建的快照。
 
-1. **解压**　ZIP 和 tar.xz 任选一种。对照随附的 `.sha256` 核对校验值，完整解压到新目录。如果只得到 `.tar` 文件，再解压一层。
-2. **启动**　从系统托盘退出旧程序，双击新目录里的 `Redstart.exe`。请保留整个程序目录。便携包内含运行环境，无需另装 Python 或 Node.js。ZIP 的 Sigstore 签名用于验证下载文件。程序本身没有 Windows 代码签名，系统可能显示未知发布者。
+1. **下载并解压**　只需下载发布页中以 `Redstart-` 开头的 Windows ZIP，完整解压到新目录。无需另下签名或校验文件。
+2. **启动**　从系统托盘退出旧程序，双击新目录里的 `Redstart.exe`。请保留整个程序目录。便携包内含运行环境，无需另装 Python 或 Node.js。可按发布页说明在线验证 ZIP 签名。程序本身没有 Windows 代码签名，系统可能显示未知发布者。
 3. **选择资料库**　首次使用点「新建资料库」，将资料库放在程序目录之外。已有资料库点「打开已有库」。如提示升级，先核对库路径，再点「确认备份并升级」。
 4. **核对版本**　在「帮助 → 关于水渠」查看程序版本。包内 `build-info.json` 记录构建信息，`README-TRIAL.md` 提供校验方法和本次构建说明。日常操作可随时查阅「帮助 → 使用帮助」。
 
@@ -62,10 +62,10 @@ GitHub 的「Download ZIP」提供源代码。下列双击启动步骤适用于�
 
 CLI 支持检索、正文导出、批量导入及库维护，也有写入和删除操作。外部 Agent 可通过同一程序的 `--mcp` 入口以 stdio 方式访问明确指定的库。MCP 工具只读，默认关闭远程调用。请另行核对外部客户端如何处理返回的史料。
 
-## 0.7.0 Alpha 3 使用提示
+## 0.7.0 Alpha 4 使用提示
 
 - **全目与阅览**　放大后可在全目与正文间往返。分页失败时可保留勾选并重试。校对遇到其他标签的更新，请先核对冲突再保存。
-- **兼容性**　资料库结构为 19，模型配置格式为 3。从 0.6.1、0.7.0a1 或 0.7.0a2 切换无需迁移或重建索引。请保留旧版快照，以便回退。
+- **兼容性**　资料库结构为 19，模型配置格式为 3。从 0.6.1 或 0.7.0 Alpha 1 至 3 切换无需迁移或重建索引。请保留旧版快照，以便回退。
 - **Codex 插件 0.4.0**　安装后沿用原有授权，未知权限不生效。检索报刊时可要求「先按页做繁简同查，再按期号核对前后期」。全文查询默认限时 15 秒，遇到超时可缩小日期范围或改查精确短语。
 - **出版日期**　可按有据可查的见报日筛选。只有年份或期号时不会自行推算日期。可用随包 CLI 的 `import <库> publication-dates --manifest <清单.csv> --json` 预检校订清单。
 - **大库体检**　数据库文件达到 128 MiB 后，深度体检可能漏报部分字段约束异常。重要迁移前请在新目录验证快照能否恢复。
@@ -104,7 +104,7 @@ Pop-Location
 | --- | --- |
 | 使用与配置 | [使用指南](docs/usage.md) · [模型服务](docs/models.md) · [配置示例](examples/model-services/) · [批量导入 Zotero](docs/usage.md#zotero-batch-import) |
 | 自动化与集成 | [CLI 参考](docs/cli.md) · [Codex 插件安装与授权](docs/cli.md#codex-plugin) · [只读 MCP 工具与 Skill](integrations/agent-skill/SKILL.md) |
-| 进度与测试 | [0.7.0 Alpha 3 更新记录](CHANGELOG.md#v0-7-0a3) · [项目现状](docs/status.md) · [更新计划](docs/roadmap.md) · [QA 清单](docs/qa.md) |
+| 进度与测试 | [0.7.0 Alpha 4 更新记录](CHANGELOG.md#v0-7-0a4) · [项目现状](docs/status.md) · [更新计划](docs/roadmap.md) · [QA 清单](docs/qa.md) |
 | 开发与协作 | [开发指南](docs/development.md) · [行为约定](docs/behavior.md) · [GUI 规范](docs/gui/README.md) · [协作约定](AGENTS.md) |
 | 构建与发布 | [打包说明](packaging/README.md) · [版本管理](docs/versioning.md) · [发布门禁](RELEASE-CHECKLIST.md) · [历史摘要](docs/archive/README.md) |
 

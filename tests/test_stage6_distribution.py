@@ -43,6 +43,7 @@ def test_portable_readme_is_self_contained_and_uses_build_version(tmp_path):
     guide = (tmp_path / "README.md").read_text(encoding="utf-8")
     assert "# 水渠（Redstart） 1.2.3a4" in guide.splitlines()
     assert "Redstart.exe" in guide and "README-TRIAL.md" in guide
+    assert "无需另下签名或校验文件" in guide and ".sigstore.json" not in guide
     assert "repository-only" not in guide and "从源码运行" not in guide
     assert "docs/" not in guide and "examples/" not in guide
     for name in v.README_IMAGES:
@@ -83,6 +84,8 @@ def test_trial_and_migrations_use_current_schema_and_verify_historical_packages(
     guide = (tmp_path / "README-TRIAL.md").read_text(encoding="utf-8")
     assert guide.startswith("# 水渠（Redstart） test ")
     assert "Redstart-*.zip" in guide and "启动 `Redstart.exe`" in guide
+    assert "在线验签" in guide and "GitHub 发布页" in guide
+    assert ".sha256" not in guide and ".sigstore.json" not in guide and "SHA256SUMS.txt" in guide
     assert "*.tar.xz" in guide and "继续解压" in guide
     assert r"%LOCALAPPDATA%\ShiliaoKB" in guide
     assert "资料库结构 `19`" in guide and "结构 18 及以下" in guide

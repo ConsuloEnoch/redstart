@@ -27,7 +27,7 @@ Remove-Item Env:SK_ELECTRON_CHECKPOINT_OUT -ErrorAction SilentlyContinue
 
 新构建在程序根目录附带图文版 `README.md` 和按构建生成的 `README-TRIAL.md`。前者取自[仓库首页](../README.md)中 `<!-- repository-only -->` 之前的部分，标题自动附加本次版本号。正文链接应在解压目录内可用。仅复制 `README_IMAGES` 列出的图标与截图，更换图片时同步更新构建脚本的输入路径。两种归档均从同一目录生成，说明文件和图片计入校验清单。首次归档的 0.6.0 等旧包未声明 `readme_profile`，仍按原清单复核。
 
-**水渠 Codex 插件**　0.7.0a2 随附 0.4.0，旧版 0.6.1 和 0.7.0a1 也含本地插件。打包器按白名单把安装入口 `安装水渠 Codex 插件.cmd` 和九个模板资源放进便携目录，后者位于 `resources/redstart-plugin/`。构建信息记录 `codex_plugin_profile=local-v1` 与插件版本。安装到用户目录时才生成包含后端绝对路径的本机市场。不得打包已生成的市场、授权清单或 Codex 配置。[安装、接库与迁移](../docs/cli.md#codex-plugin)使用同一套插件入口。复核历史包时请使用对应构建提交的校验器及插件模板。包内 `SHA256SUMS.txt` 采用 UTF-8，ZIP 和 tar.xz 回读时都核对成员名称和摘要。
+**水渠 Codex 插件**　0.7.0 Alpha 2 至 4 随附 0.4.0，旧版 0.6.1 和 0.7.0a1 也含本地插件。打包器按白名单把安装入口 `安装水渠 Codex 插件.cmd` 和九个模板资源放进便携目录，后者位于 `resources/redstart-plugin/`。构建信息记录 `codex_plugin_profile=local-v1` 与插件版本。安装到用户目录时才生成包含后端绝对路径的本机市场。不得打包已生成的市场、授权清单或 Codex 配置。[安装、接库与迁移](../docs/cli.md#codex-plugin)使用同一套插件入口。复核历史包时请使用对应构建提交的校验器及插件模板。包内 `SHA256SUMS.txt` 采用 UTF-8，ZIP 和 tar.xz 回读时都核对成员名称和摘要。
 
 - 加 `-IncludeTarXz` 时，另从同一份目录生成 `.tar.xz` 和 `.tar.xz.sha256`。[压缩脚本](pack_portable_xz.py)使用 XZ 预设 3，按包内清单核对路径和文件摘要，拒绝额外文件、链接和已存在的目标。打包完成后再启动独立解压副本。
 - 便携包准备阶段只精简新复制的后端资源。构建信息的 `jieba_data_profile` 为 `search-v1` 时，[检查器](verify_distribution.py)要求保留主词典和 `finalseg` 数据，拒绝夹带 `lac_small`、`analyse` 与 `posseg` 数据目录。旧包仍允许包含这些目录。更改分词调用或升级 jieba 时重新检查所需资源并复验导入、全文检索和命中定位。
@@ -38,9 +38,19 @@ Remove-Item Env:SK_ELECTRON_CHECKPOINT_OUT -ErrorAction SilentlyContinue
 - 仅限内部 Alpha 试用构建可显式使用 `-AllowOlderPythonPatch`，结果记在 `python_patch_gate_passed`。正式包须满足维护版本要求并从干净输入重建。
 - 脚本校验源码提交、构建输入和后端源码摘要，拒绝重用已有归档名。旧检查点输出变量会在构建进程中清除。测试归档包时请在新进程中清除 `SK_PYTHON`，确保使用包内后端。
 
+## GitHub 预发布
+
+从 0.7.0 Alpha 4 起，发布草稿只上传构建生成的 Windows ZIP，将 SHA-256 写入发布说明。保留本地 `.zip.sha256` 和包内 `SHA256SUMS.txt`。在对应版本标签上运行[签名工作流](../.github/workflows/sign-portable.yml)，提供草稿编号和已核对的 SHA-256。工作流只接受一份已上传的 ZIP，核对归档及构建身份后，将 Sigstore 证明登记到 GitHub。
+
+发布前按 [GitHub CLI 验签说明](https://cli.github.com/manual/gh_attestation_verify)在线核对文件。使用构建标签、完整源码提交和本仓库的工作流约束签名来源。下例中的变量分别填写实际 ZIP 路径、标签和提交号。另将返回声明中的 `releaseAssetId` 与草稿附件编号比对。ZIP 签名与 Windows 应用的 Authenticode 签名分开验证。
+
+```powershell
+gh attestation verify $zip --repo ConsuloEnoch/redstart --signer-workflow ConsuloEnoch/redstart/.github/workflows/sign-portable.yml --source-ref "refs/tags/$tag" --source-digest $commit --predicate-type https://github.com/ConsuloEnoch/redstart/attestations/portable-zip/v1 --format json
+```
+
 ## 复核已有产物
 
-1. 用 `Get-FileHash -Algorithm SHA256 -LiteralPath <归档路径>` 与所选文件旁的 `.sha256` 比对，完整解压到新目录。ZIP 和 tar.xz 任选一种，后者可用支持 XZ 的 `tar -xf <归档路径>` 解压。包内 `SHA256SUMS.txt` 用于核对各文件。复核前避免运行程序生成额外缓存。
+1. 用 `Get-FileHash -Algorithm SHA256 -LiteralPath <归档路径>` 与发布说明或本地归档旁的 `.sha256` 比对，完整解压到新目录。ZIP 和 tar.xz 任选一种，后者可用支持 XZ 的 `tar -xf <归档路径>` 解压。包内 `SHA256SUMS.txt` 用于核对各文件。复核前避免运行程序生成额外缓存。
 2. 在仓库根目录用 `.\.venv\Scripts\python.exe packaging/verify_distribution.py verify <解压后的程序目录>` 复查 DLL、许可与包内容。普通复查不写回清单。运行时补丁检查依据执行检查器的 Python，另需读取包内 `build-info.json` 确认实际打包环境。
 3. 新构建的 `build-info.json` 记录 `exe_name` 与 `exe_sha256`，复查时会核对 `Redstart.exe` 的名称和摘要。Alpha34 及更早的便携包仍用 `ShiliaoKB.exe`，按原有清单核对。
 4. 从托盘退出旧实例，再从解压目录启动包内对应的程序。核对版本、建库、升级、导入及恢复。随包命令入口见 [CLI 与 MCP](../docs/cli.md#入口与外部-agent)。在测试副本上运行以保护归档原件。

@@ -608,17 +608,17 @@ def write_trial_readme(artifact_dir: Path, *, app_version: str, git_commit: str,
     )
     text = f"""# 水渠（Redstart） {app_version} Windows x64 小范围试用包
 
-本包为 Windows 便携试用目录（来源提交 `{git_commit[:12]}`，资料库结构 `{CURRENT_SCHEMA}`，模型配置格式 `3`）。若从 GitHub 下载，请按预发布页的步骤验证 ZIP 签名。程序本身没有 Windows 代码签名。
+本包为 Windows 便携试用目录（来源提交 `{git_commit[:12]}`，资料库结构 `{CURRENT_SCHEMA}`，模型配置格式 `3`）。从 GitHub 获取便携版只需一个 ZIP，无需另下签名或校验文件。程序本身没有 Windows 代码签名。
 
 启动、资料整理和备份操作见[水渠使用说明](README.md)。
 
 ## 启动前准备
 
-1. 在 PowerShell 中计算下载包的校验值，与该包旁的同名 `.sha256` 对照。下面以 ZIP 为例，若下载的是 `.tar.xz`，请把 `*.zip` 换成 `*.tar.xz`。
+1. 可选核验。在下载目录打开 PowerShell，计算 ZIP 的 SHA-256，与 GitHub 发布页中的摘要比对。也可按发布页说明在线验签。
    ```powershell
    Get-FileHash .\\Redstart-*.zip -Algorithm SHA256
    ```
-2. 完整解压到独立目录。选择 `.tar.xz` 时，如果第一步只解出了 `.tar` 文件，请继续解压到能看到 `Redstart.exe`。包内 `SHA256SUMS.txt` 用于核对解压后的各个文件。版本与结构号见 `build-info.json`。
+2. 将 ZIP 完整解压到独立目录。包内 `SHA256SUMS.txt` 用于核对解压后的各个文件。版本与结构号见 `build-info.json`。本地自行生成的 `*.tar.xz` 若只解出 `.tar` 文件，请继续解压一层。
 3. 从系统托盘彻底退出先前运行的程序，再从完整解压目录启动 `Redstart.exe`。请保留整个目录。旧版程序名为 `ShiliaoKB.exe`，更名不改变资料库位置和个人设置。
 {zotero_line}
 ## 安装或更新水渠 Codex 插件
@@ -651,7 +651,7 @@ def write_trial_readme(artifact_dir: Path, *, app_version: str, git_commit: str,
 
 - 首次打开结构 {CURRENT_SCHEMA - 1} 及以下的旧库时，请核对库路径，在“库管理”确认备份并升级。Alpha33 至 Alpha39 已使用结构 19，Alpha32 及更早版本无法直接打开结构 19 的库。
 - 更换程序前，请用旧版创建并保留完整快照。即使资料库结构相同，旧版也不能恢复由更高版本创建的快照。需要回退时，请用旧版在新目录恢复旧版快照。
-- 从 0.6.1、0.7.0a1 或 0.7.0a2 换到本包，可直接打开结构 19 的资料库。换版后另建并验证完整快照，回退仍需保留旧版创建的快照。
+- 从 0.6.1 或 0.7.0 Alpha 1 至 3 换到本包，可直接打开结构 19 的资料库。换版后另建并验证完整快照，回退仍需保留旧版创建的快照。
 - 使用过早期同盘目录批量导入的库，先停止改写外部原件，运行随包 CLI 的 `doctor <库> --json` 深检。缺失或损坏的原件需从可靠备份找回。确认完整快照可用后，可用 `storage-detach <库> --json` 预览，核对后加 `--confirm TOKEN` 分离硬链接。
 - 打开“库管理 → 体检与备份”，点击“检查索引”。保留可用的完整快照后，只有性能索引缺失时选“补建大库索引”，有旧分词时直接选“重建全文索引”。完成后可用“校验全文索引”复查。普通开库不会自动修改索引。
 - 深度体检在临时副本上核对数据库和全文索引，逐件验证原件摘要，并校验最近的完整快照。当前阶段和耗时显示在库管理中。大库需要预留至少一份数据库副本的暂存空间。
